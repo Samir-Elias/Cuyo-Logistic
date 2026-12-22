@@ -597,6 +597,14 @@ footer.foot .legal{margin-top: var(--space-7); padding-top: var(--space-4); bord
 
 .nav-brand .logo{height:40px; width:auto}
 @media (max-width: 520px){ .nav-brand .logo{height:38px} }
+/* el logo no cede ancho (se deformaría): en celulares angostos se achican los espacios del menú */
+.nav-brand, .nav-brand .logo{flex-shrink:0; max-width:none}
+@media (max-width: 389px){
+  .nav-inner{padding-left: var(--space-5); padding-right: var(--space-5); gap:12px}
+  .nav-cta{gap:8px}
+  .nav-cta .nav-cta-main{padding: 10px 14px !important}
+}
+@media (max-width: 345px){ .nav-brand .logo{height:32px} }
 footer.foot .foot-logo{display:block; height:52px; width:auto; max-width:100%; margin-bottom: 16px}
 .partner-badge{padding: 10px 18px 10px 16px}
 .partner-badge .laf-logo{height:22px; width:auto; display:block; flex-shrink:0}
@@ -833,7 +841,7 @@ section.equipment{padding-top: 0; padding-bottom: var(--section-pad-y)}
 .pp-cta:not(.bk-cta){position:relative; overflow:hidden; overflow:clip}
 .pp-cta:not(.bk-cta)::before{content:""; position:absolute; right:-90px; top:-50%; height:138%; aspect-ratio:1; background: url(/logo-isotipo.svg) center / contain no-repeat; opacity:.42; pointer-events:none}
 .pp-cta:not(.bk-cta) .pp-wrap{position:relative}
-@media (max-width: 700px){ .pp-cta:not(.bk-cta)::before{height:210px; right:-90px; top:-90px} }
+@media (max-width: 700px){ .pp-cta:not(.bk-cta)::before{height:210px; right:-112px; top:-112px} }
 
 /* ──────────────────────────────── Bunka ──────────────────────────────── */
 .bk-formats{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap: var(--space-3)}

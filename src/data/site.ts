@@ -4,9 +4,10 @@ export const SITE = {
   shortBrand: "Cuyo",
   monogram: "LC",
   // Logo oficial (manual de marca, diciembre 2026), en SVG dentro de /public. Vacío = se muestra el monograma.
+  // La barra vertical entre el símbolo y el nombre es un agregado: no está en el manual.
   logo: "/logo-cuyo.svg",
   logoDark: "/logo-cuyo-neg.svg",
-  logoRatio: 3.6028,
+  logoRatio: 3.6872,
   tagline: "Empaque inteligente, logística sin retorno.",
   since: 2000,
   // Mismo número para teléfono y WhatsApp.
