@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'es_AR',
     siteName: 'Logística Cuyo',
+    images: ['/opengraph-image.jpg'],
   },
 };
 

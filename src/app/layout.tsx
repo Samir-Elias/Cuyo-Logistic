@@ -26,6 +26,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Motion />
+        {/* Sin JavaScript las galerías muestran solo la primera foto: se sacan los marcadores vacíos de las demás. */}
+        <noscript><style>{'.pgal-track img[src^="data:"]{display:none}'}</style></noscript>
       </body>
     </html>
   );

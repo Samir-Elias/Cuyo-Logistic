@@ -1002,9 +1002,14 @@ html[data-section="contacto"] .nav-links a[href="/#contacto"]::after{transform:n
   @media (hover: hover){ .sale-panel:hover::after, .bk-band-card:hover::after{opacity:1} }
 
   /* modal: también se cierra con transición */
-  .pmodal{opacity:0; transform: translateY(12px) scale(.985); transition: opacity .2s ease, transform .2s ease, overlay .2s allow-discrete, display .2s allow-discrete}
+  .pmodal{opacity:0; transform: translateY(12px) scale(.985); transition: opacity .2s ease, transform .2s ease}
   .pmodal[open]{opacity:1; transform:none}
-  .pmodal::backdrop{opacity:0; transition: opacity .2s ease, overlay .2s allow-discrete, display .2s allow-discrete}
+  .pmodal::backdrop{opacity:0; transition: opacity .2s ease}
+  /* sin "overlay" (Safari, Firefox) el modal se saldría de su capa mientras se desvanece: ahí cierra directo */
+  @supports (overlay: auto){
+    .pmodal{transition: opacity .2s ease, transform .2s ease, overlay .2s allow-discrete, display .2s allow-discrete}
+    .pmodal::backdrop{transition: opacity .2s ease, overlay .2s allow-discrete, display .2s allow-discrete}
+  }
   .pmodal[open]::backdrop{opacity:1}
   @starting-style{ .pmodal[open]::backdrop{opacity:0} }
 
@@ -1021,7 +1026,8 @@ html[data-section="contacto"] .nav-links a[href="/#contacto"]::after{transform:n
     body:has(main.bk) .nav::after{background: var(--bk-green)}
     @keyframes sc-progress{from{transform: scaleX(0)} to{transform:none}}
 
-    .sale-media, .bk-band-media{overflow:hidden}
+    /* clip y no hidden: con hidden, view() mide contra el panel y la foto queda quieta */
+    .sale-panel, .sale-media, .bk-band-card, .bk-band-media, .pp .bk-cta{overflow:clip}
     .sale-media img, .bk-band-media img{animation: sc-parallax linear both; animation-timeline: view()}
     @keyframes sc-parallax{from{transform: scale(1.14) translateY(-4.5%)} to{transform: scale(1.14) translateY(4.5%)}}
     .bk-band-door, .bk-cta .bk-door{animation: sc-door linear both; animation-timeline: view()}

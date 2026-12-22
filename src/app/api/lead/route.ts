@@ -37,7 +37,7 @@ const str = (v: unknown, max: number) =>
 
 // Rate limit simple por instancia (best effort; frena spam obvio).
 // Se cuenta por canal: tocar muchas veces WhatsApp no bloquea el envío del formulario.
-const MAX_HITS: Record<string, number> = { form: 5 };
+const MAX_HITS: Record<string, number> = { form: 15 };
 const hits = new Map<string, { n: number; reset: number }>();
 function limited(ip: string, channel: string) {
   const now = Date.now();

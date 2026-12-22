@@ -35,14 +35,20 @@ const [EMAIL_USER, EMAIL_DOMAIN] = SITE.email.split('@');
 export default function Contact() {
   // Consulta enviada: se guardan los links para reintentar si el navegador bloqueó la ventana de WhatsApp.
   const [sent, setSent] = useState<{ wa: string; mail: string } | null>(null);
+  // Servicio con el que arranca el formulario. El <select> no es controlado: lo que se envía es siempre lo que se ve,
+  // aunque el navegador haya restaurado el formulario por su cuenta.
   const [service, setService] = useState('');
   const doneRef = useRef<HTMLDivElement>(null);
+  const selectRef = useRef<HTMLSelectElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const again = useRef(false);
 
   // El servicio llega elegido desde otra página (/?servicio=...) o desde un botón "Cotizar" de esta (data-service).
   useEffect(() => {
     const pick = (v: string | null | undefined) => {
       if (!v || !SERVICES.includes(v)) return;
       setService(v);
+      if (selectRef.current) selectRef.current.value = v;
       setSent(null);
     };
     pick(new URLSearchParams(location.search).get('servicio'));
@@ -52,8 +58,19 @@ export default function Contact() {
     return () => document.removeEventListener('click', onClick);
   }, []);
 
-  // Al enviar, el formulario desaparece: el foco pasa al mensaje para que se anuncie.
-  useEffect(() => { if (sent) doneRef.current?.focus({ preventScroll: true }); }, [sent]);
+  // Al enviar, el formulario desaparece: el foco pasa al mensaje para que se anuncie, y si en el celular
+  // quedó fuera de la pantalla se lo trae a la vista.
+  useEffect(() => {
+    if (sent) {
+      doneRef.current?.focus({ preventScroll: true });
+      doneRef.current?.scrollIntoView({ block: 'nearest' });
+    } else if (again.current) {
+      again.current = false;
+      nameRef.current?.focus();
+    }
+  }, [sent]);
+
+  const another = () => { again.current = true; setService(''); setSent(null); };
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -61,6 +78,7 @@ export default function Contact() {
     const name    = fd.get('name')    as string;
     const email   = fd.get('email')   as string;
     const phone   = fd.get('phone')   as string;
+    const service = fd.get('service') as string;
     const message = fd.get('message') as string;
 
     const lines = [
@@ -147,7 +165,7 @@ export default function Contact() {
                   </a>
                   <a href={sent.mail} className="btn btn-ghost" data-lead-source="formulario-reintento">Enviar por email</a>
                 </div>
-                <button type="button" className="again" onClick={() => setSent(null)}>Enviar otra consulta</button>
+                <button type="button" className="again" onClick={another}>Enviar otra consulta</button>
               </div>
             ) : (
               <form className="contact-form" onSubmit={handleSubmit}>
@@ -163,7 +181,7 @@ export default function Contact() {
                 <div className="form-grid">
                   <div className="field">
                     <label htmlFor="f-name">Nombre · Empresa</label>
-                    <input id="f-name" name="name" type="text" placeholder="Juan Pérez — Bodegas Cuyo" autoComplete="name" maxLength={120} required />
+                    <input ref={nameRef} id="f-name" name="name" type="text" placeholder="Juan Pérez — Bodegas Cuyo" autoComplete="name" maxLength={120} required />
                   </div>
                   <div className="field">
                     <label htmlFor="f-email">Email</label>
@@ -175,7 +193,7 @@ export default function Contact() {
                   </div>
                   <div className="field">
                     <label htmlFor="f-svc">Tipo de servicio</label>
-                    <select id="f-svc" name="service" required value={service} onChange={e => setService(e.target.value)}>
+                    <select ref={selectRef} id="f-svc" name="service" required defaultValue={service}>
                       <option value="" disabled>Seleccionar…</option>
                       {SERVICES.map(s => <option key={s}>{s}</option>)}
                     </select>
