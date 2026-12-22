@@ -23,16 +23,23 @@ function channelOf(href: string): LeadChannel | null {
   return null;
 }
 
+function count(target: EventTarget | null) {
+  const a = (target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+  if (!a) return;
+  const channel = channelOf(a.getAttribute('href') || '');
+  if (channel) trackLead({ channel, source: sourceOf(a) });
+}
+
+// En un teléfono lento, React tarda unos segundos en arrancar. Este script guarda los clics de mientras tanto para contarlos después.
+const EARLY = `(function(){var q=window.__lcq=[];document.addEventListener('click',function f(e){if(window.__lcq===q)q.push(e.target);else document.removeEventListener('click',f,true)},true)})()`;
+
 export default function LeadTracker() {
   useEffect(() => {
     captureAttribution();
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
-      if (!a) return;
-      const channel = channelOf(a.getAttribute('href') || '');
-      if (!channel) return;
-      trackLead({ channel, source: sourceOf(a) });
-    };
+    const w = window as Window & { __lcq?: EventTarget[] };
+    w.__lcq?.forEach(count);
+    w.__lcq = undefined;
+    const onClick = (e: MouseEvent) => count(e.target);
     // capture: registra aunque otro handler frene la propagación
     document.addEventListener('click', onClick, true);
     // click con la rueda / botón del medio en desktop
@@ -43,5 +50,5 @@ export default function LeadTracker() {
       document.removeEventListener('auxclick', onAux, true);
     };
   }, []);
-  return null;
+  return <script dangerouslySetInnerHTML={{ __html: EARLY }} />;
 }
