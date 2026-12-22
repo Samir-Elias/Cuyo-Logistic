@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
       // Direcciones de la web anterior (Wix) que Google tiene indexadas. /contenedores ahora es una página propia.
       { source: '/flexis', destination: '/productos/flexitanks', permanent: true },
       { source: '/modulos', destination: '/bunka', permanent: true },
+      { source: '/inicio', destination: '/', permanent: true },
       { source: '/productos', destination: '/#productos', permanent: false },
     ];
   },
