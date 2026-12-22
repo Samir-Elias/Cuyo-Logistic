@@ -14,7 +14,11 @@ el sitio lo registra en `/api/lead`. Desde ahí se manda a los destinos que est�
 | **Email** (opcional, vía Resend) | Envíos del formulario y clicks a WhatsApp | `RESEND_API_KEY`, `LEADS_NOTIFY_EMAIL`, `LEADS_FROM_EMAIL` (opcional) |
 | **Logs de Vercel** | Siempre (Proyecto → Logs), solo como respaldo | — |
 
-> Un click en WhatsApp significa que la persona **abrió** el chat desde la web. No se puede saber si después envió el mensaje, porque eso ocurre dentro de WhatsApp.
+La planilla tiene además una pestaña **Logística Cuyo · Resumen** con el contador: consultas por mes, por canal y por botón. Se actualiza sola con cada consulta.
+
+> Un click en WhatsApp significa que la persona **abrió** el chat desde la web. WhatsApp no le informa a la web el número de quien toca el botón ni si después envió el mensaje. El teléfono queda en la planilla solo cuando lo escribe en el formulario.
+
+**Cómo ver los números de quienes sí escribieron:** todos los mensajes que arma la web incluyen la frase “desde el sitio web”. Buscando `sitio web` en el WhatsApp de la empresa aparecen esos chats, con su número.
 
 ---
 
@@ -35,7 +39,7 @@ Se puede usar una planilla que ya exista (por ejemplo la de **Liquid Solutions**
    - `LEADS_SHEET_WEBHOOK_URL` = la URL `/exec`
    - `LEADS_SHEET_TOKEN` = la misma clave del paso 3
 6. **Redeploy** del proyecto en Vercel.
-7. Probá: abrí la web y tocá “WhatsApp directo”. En unos segundos aparece la pestaña **Logística Cuyo** con una fila.
+7. Probá: abrí la web y tocá “WhatsApp directo”. En unos segundos aparecen la pestaña **Logística Cuyo**, con una fila, y la del resumen.
 
 Si cambiás el código del script: **Implementar → Administrar implementaciones → Editar → Nueva versión**. Así se mantiene la misma URL.
 
