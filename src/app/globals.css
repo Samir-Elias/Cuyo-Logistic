@@ -1090,7 +1090,7 @@ html[data-section="contacto"] .nav-links a[href="/#contacto"]::after{transform:n
    Las medidas en % salen del logo: 699,64 × 189,75 (símbolo 178, barra en 211,25, nombre desde 216,75). */
 .intro{display:none}
 .intro-on .intro{position:fixed; inset:0; z-index:100; display:grid; place-items:center; cursor:default}
-.intro-fly .intro{pointer-events:none}
+.intro-fly:not(.intro-skip) .intro{pointer-events:none}
 .intro-bg{position:absolute; inset:0; background: radial-gradient(70% 60% at 50% 50%, #0c3f5e, var(--ink) 75%); animation: in-out .55s ease-in-out 1.9s both}
 .intro-logo{position:relative; width: clamp(230px, 64vw, 380px); aspect-ratio: 699.64 / 189.75; color:#fff; will-change: transform; animation: in-fly .6s cubic-bezier(.65,0,.2,1) 1.85s both}
 .intro-logo svg{display:block; width:100%; height:100%}
