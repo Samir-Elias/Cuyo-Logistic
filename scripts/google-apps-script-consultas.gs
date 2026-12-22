@@ -47,8 +47,9 @@ function doPost(e) {
       fecha, CHANNEL[l.channel] || l.channel, l.source, l.name, l.email, l.phone, l.service,
       l.message, l.device, l.country, l.city, l.referrer, l.utm, l.page,
     ].map(safe_));
+    SpreadsheetApp.flush(); // la consulta queda escrita antes de seguir
     // El contador nunca frena el registro: si falla, la consulta ya quedó guardada arriba.
-    try { resumen_(ss, sh); } catch (err) { console.error(err); }
+    try { resumen_(ss, sh); SpreadsheetApp.flush(); } catch (err) { console.error(err); }
   } finally {
     lock.releaseLock();
   }
@@ -57,16 +58,19 @@ function doPost(e) {
 
 // Contador: rehace la pestaña "Logística Cuyo · Resumen" con las consultas por mes y por botón.
 function resumen_(ss, sh) {
+  const tz = ss.getSpreadsheetTimeZone();
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues();
   const cols = [CHANNEL.whatsapp, CHANNEL.form, CHANNEL.phone, CHANNEL.email];
   const meses = {}, desde = {}, total = [0, 0, 0, 0];
   rows.forEach(function (r) {
-    const mes = Object.prototype.toString.call(r[0]) === '[object Date]' ? Utilities.formatDate(r[0], ss.getSpreadsheetTimeZone(), 'yyyy-MM') : String(r[0]).slice(0, 7);
+    const mes = Object.prototype.toString.call(r[0]) === '[object Date]' ? Utilities.formatDate(r[0], tz, 'yyyy-MM') : String(r[0]).slice(0, 7);
     const c = cols.indexOf(r[1]);
     if (!mes || c < 0) return;
+    desde[r[2]] = (desde[r[2]] || 0) + 1;
+    // Los botones que aparecen después de enviar el formulario son la misma consulta: no suman de nuevo.
+    if (r[2] === 'formulario-reintento') return;
     (meses[mes] = meses[mes] || [0, 0, 0, 0])[c]++;
     total[c]++;
-    desde[r[2]] = (desde[r[2]] || 0) + 1;
   });
   const sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
   const out = [['Mes', 'WhatsApp', 'Formulario', 'Teléfono', 'Email', 'Total'], ['TOTAL'].concat(total, sum(total))];
@@ -81,6 +85,7 @@ function resumen_(ss, sh) {
   res.clear();
   res.getRange(1, 1, out.length, 6).setValues(out);
   [1, 2, titulo2].forEach(function (n) { res.getRange(n, 1, 1, 6).setFontWeight('bold'); });
+  res.getRange(1, 8).setValue('Esta pestaña se rehace sola con cada consulta: lo que se escriba acá se borra.');
 }
 
 // Evita que un texto que empieza con = + - @ se interprete como fórmula.

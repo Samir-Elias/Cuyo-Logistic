@@ -14,7 +14,9 @@ el sitio lo registra en `/api/lead`. Desde ahí se manda a los destinos que est�
 | **Email** (opcional, vía Resend) | Envíos del formulario y clicks a WhatsApp | `RESEND_API_KEY`, `LEADS_NOTIFY_EMAIL`, `LEADS_FROM_EMAIL` (opcional) |
 | **Logs de Vercel** | Siempre (Proyecto → Logs), solo como respaldo | — |
 
-La planilla tiene además una pestaña **Logística Cuyo · Resumen** con el contador: consultas por mes, por canal y por botón. Se actualiza sola con cada consulta.
+La planilla tiene además una pestaña **Logística Cuyo · Resumen** con el contador: consultas por mes, por canal y por botón. Se actualiza sola con cada consulta. Si alguien envía el formulario y después usa los botones de la confirmación, cuenta una sola vez.
+
+> No escribas en la pestaña del resumen: se rehace entera con cada consulta y lo anotado se borra. Las notas van en otra pestaña.
 
 > Un click en WhatsApp significa que la persona **abrió** el chat desde la web. WhatsApp no le informa a la web el número de quien toca el botón ni si después envió el mensaje. El teléfono queda en la planilla solo cuando lo escribe en el formulario.
 
@@ -28,13 +30,16 @@ Se puede usar una planilla que ya exista (por ejemplo la de **Liquid Solutions**
 
 1. Abrí la planilla y copiá su ID, el código largo de la URL: `docs.google.com/spreadsheets/d/ESTE_CODIGO/edit`.
 2. Entrá a [script.google.com](https://script.google.com) → **Nuevo proyecto** (un proyecto aparte, no el de Liquid Solutions). Nombralo por ejemplo “Consultas web Logística Cuyo”.
-3. Pegá el contenido de [`scripts/google-apps-script-consultas.gs`](../scripts/google-apps-script-consultas.gs) y completá:
+3. Borrá la función de ejemplo que trae el editor, pegá el contenido de [`scripts/google-apps-script-consultas.gs`](../scripts/google-apps-script-consultas.gs) y completá:
    - `TOKEN`: una clave larga inventada (ej. 30 letras y números al azar)
    - `SPREADSHEET_ID`: el código del paso 1
+
+   Guardá con Ctrl+S.
 4. **Implementar → Nueva implementación** → tipo **Aplicación web**:
    - Ejecutar como: **Yo**
    - Quién tiene acceso: **Cualquier usuario**
    - **Implementar**, autorizá los permisos (acceso a tus planillas) y copiá la **URL de la aplicación web** (termina en `/exec`).
+   - Con una cuenta de Gmail, Google puede avisar que no verificó la aplicación. Es normal, porque el script es tuyo: abrí la configuración avanzada de ese aviso y elegí ir al proyecto.
 5. En Vercel → proyecto → **Settings → Environment Variables** (entorno *Production*):
    - `LEADS_SHEET_WEBHOOK_URL` = la URL `/exec`
    - `LEADS_SHEET_TOKEN` = la misma clave del paso 3
