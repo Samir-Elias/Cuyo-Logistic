@@ -346,6 +346,8 @@ section{padding: var(--section-pad-y) 0; position:relative}
 .contact-form .submit{display:flex; align-items:center; justify-content:space-between; margin-top: var(--space-5); flex-wrap:wrap; gap:12px}
 .contact-form .submit .legal{font-size:12px; color:var(--muted); max-width: 30ch}
 .form-success{text-align:center; padding: var(--space-7) var(--space-5)}
+/* en celular, debajo del menú está la tira de secciones: se suma a los 80px de scroll-padding */
+@media (max-width: 900px){ .form-success{scroll-margin-top: 44px} }
 .form-success .icon{font-size:32px; margin-bottom:12px}
 .form-success .title{font-family:var(--font-display); font-size:20px; font-weight:600; letter-spacing:-.01em}
 .form-success .desc{color:var(--muted); font-size:15px; margin-top:8px}

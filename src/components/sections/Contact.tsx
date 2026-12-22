@@ -63,8 +63,12 @@ export default function Contact() {
   // quedó fuera de la pantalla se lo trae a la vista.
   useEffect(() => {
     if (sent) {
-      doneRef.current?.focus({ preventScroll: true });
-      doneRef.current?.scrollIntoView({ block: 'nearest' });
+      const box = doneRef.current;
+      box?.focus({ preventScroll: true });
+      // Sin animación: WhatsApp se abre en otra pestaña en ese instante y un desplazamiento suave quedaría a medias.
+      const r = box?.getBoundingClientRect();
+      const covered = window.matchMedia('(max-width: 900px)').matches ? 118 : 72;
+      if (r && (r.top < covered || r.bottom > window.innerHeight)) box?.scrollIntoView({ block: 'start', behavior: 'instant' });
     } else if (again.current) {
       again.current = false;
       nameRef.current?.focus();
