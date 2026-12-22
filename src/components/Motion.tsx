@@ -97,13 +97,17 @@ function glow() {
 // Números del hero que cuentan al entrar (solo escritorio). Arrancan únicamente si todavía no se ven.
 function counters() {
   const strip = document.querySelector<HTMLElement>('.hero-photo .meta-strip');
-  if (!strip || Number(getComputedStyle(strip).opacity) > .05) return;
+  if (!strip) return;
+  // Con la animación de entrada puesta (Intro.tsx) esperan a que se corra el telón.
+  const root = document.documentElement.classList;
+  const wait = root.contains('intro-on') && !root.contains('intro-fly');
+  if (!wait && Number(getComputedStyle(strip).opacity) > .05) return;
   const items = Array.from(strip.querySelectorAll<HTMLElement>('.k')).map(el => {
     const text = el.textContent || '';
     return { el, text, pre: text.replace(/[\d.]+$/, ''), to: Number(text.replace(/\D/g, '')) };
   }).filter(i => i.to >= 10);
   const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const t0 = performance.now();
+  let t0 = 0;
   let raf = 0;
   const tick = (now: number) => {
     const k = Math.min(1, (now - t0) / 1900);
@@ -111,8 +115,12 @@ function counters() {
     for (const i of items) i.el.textContent = k < 1 ? i.pre + fmt(Math.round(i.to * ease)) : i.text;
     if (k < 1) raf = requestAnimationFrame(tick);
   };
-  raf = requestAnimationFrame(tick);
-  return () => { cancelAnimationFrame(raf); for (const i of items) i.el.textContent = i.text; };
+  const start = () => { t0 = performance.now(); raf = requestAnimationFrame(tick); };
+  if (wait) {
+    for (const i of items) i.el.textContent = i.pre + '0';
+    window.addEventListener('lc-intro', start, { once: true });
+  } else start();
+  return () => { window.removeEventListener('lc-intro', start); cancelAnimationFrame(raf); for (const i of items) i.el.textContent = i.text; };
 }
 
 export default function Motion() {

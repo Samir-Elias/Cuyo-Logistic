@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Intro from '@/components/Intro';
 import Nav from '@/components/Nav';
 import Hero from '@/components/sections/Hero';
 import Products from '@/components/sections/Products';
@@ -66,6 +67,7 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <Intro />
       <Nav />
       <main id="contenido" tabIndex={-1}>
         <Hero />

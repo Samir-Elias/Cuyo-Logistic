@@ -22,7 +22,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-AR" className={fontVars}>
+    // La animación de entrada agrega clases a <html> antes de que arranque React.
+    <html lang="es-AR" className={fontVars} suppressHydrationWarning>
       <body>
         {children}
         <Motion />

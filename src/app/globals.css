@@ -1079,3 +1079,42 @@ html[data-section="contacto"] .nav-links a[href="/#contacto"]::after{transform:n
   }
 }
 @media print{ .rv{opacity:1 !important} }
+
+/* ──────────────────────────────── entrada ────────────────────────────────
+   Solo en el inicio y una vez por visita. La lógica está en src/components/Intro.tsx.
+   0 s gira el símbolo · 0,7 s se corre a la izquierda y aparece la barra · 1,1 s sale el nombre a la derecha · 1,85 s viaja al menú.
+   Las medidas en % salen del logo: 699,64 × 189,75 (símbolo 178, barra en 211,25, nombre desde 216,75). */
+.intro{display:none}
+.intro-on .intro{position:fixed; inset:0; z-index:100; display:grid; place-items:center; cursor:default}
+.intro-fly .intro{pointer-events:none}
+.intro-bg{position:absolute; inset:0; background: radial-gradient(70% 60% at 50% 50%, #0c3f5e, var(--ink) 75%); animation: in-out .55s ease-in-out 1.9s both}
+.intro-logo{position:relative; width: clamp(230px, 64vw, 380px); aspect-ratio: 699.64 / 189.75; color:#fff; will-change: transform; animation: in-fly .6s cubic-bezier(.65,0,.2,1) 1.85s both}
+.intro-logo svg{display:block; width:100%; height:100%}
+.in-open{position:absolute; inset:0; animation: in-center .74s cubic-bezier(.45,0,.15,1) .94s both}
+.in-mark{position:absolute; left:0; top:0; width:25.442%; height:100%; animation: in-left .5s cubic-bezier(.65,0,.2,1) .7s both}
+.in-mark svg{overflow:visible; transform-origin: 53.4% 50%; animation: in-spin .95s cubic-bezier(.4,0,.15,1) both}
+.in-bar{position:absolute; left:30.194%; top:6.85%; width:.786%; height:90.65%; background: currentColor; animation: in-grow .28s cubic-bezier(.2,.7,.2,1) .94s both, in-bar-ink .2s linear 2.2s forwards}
+.in-word{position:absolute; left:30.98%; right:0; top:0; height:100%; overflow:hidden; overflow:clip}
+.in-word svg{animation: in-right .58s cubic-bezier(.2,.7,.2,1) 1.1s both, in-ink .2s linear 2.2s forwards}
+@keyframes in-spin{from{opacity:0; transform: rotate(-400deg) scale(.55)} 30%{opacity:1} to{opacity:1; transform:none}}
+/* al empezar, la barra está en el centro de la pantalla (19,4 % del logo) y el símbolo justo encima (66,9 % de su ancho) */
+@keyframes in-center{from{transform: translateX(19.4%)} to{transform:none}}
+@keyframes in-left{from{transform: translateX(66.9%)} to{transform:none}}
+@keyframes in-grow{from{transform: scaleY(0)} to{transform:none}}
+@keyframes in-right{from{transform: translateX(-101%)} to{transform:none}}
+@keyframes in-bar-ink{to{background:#000}}
+/* sin destino (el menú todavía no llegó), el logo se desvanece en el lugar */
+@keyframes in-fly{to{transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--s, .92)); opacity: var(--o, 0)}}
+@keyframes in-ink{to{color:#004e7b}}
+@keyframes in-out{to{opacity:0}}
+.intro-on .nav-brand .logo{visibility:hidden}
+.intro-skip .nav-brand .logo{visibility:visible}
+.intro-skip .intro{opacity:0; transition: opacity .25s ease}
+/* El texto del hero está pintado desde el principio debajo del telón (Google mide su velocidad ahí): solo se desliza. */
+@keyframes in-rise{from{transform: translateY(34px)} to{transform:none}}
+.intro-hero .hero-photo .content > .eyebrow{animation-name: in-rise; animation-delay: 1.9s}
+.intro-hero .hero-photo h1{animation-name: in-rise; animation-delay: 1.96s}
+.intro-hero .hero-photo .sub{animation-name: in-rise; animation-delay: 2.05s}
+.intro-hero .hero-photo .ctas{animation-name: in-rise; animation-delay: 2.13s}
+.intro-hero .hero-photo .meta-strip{animation-name: in-rise; animation-delay: 2.2s}
+@media print{ .intro{display:none !important} }
