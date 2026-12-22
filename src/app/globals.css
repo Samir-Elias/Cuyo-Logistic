@@ -97,19 +97,21 @@ section[id]{scroll-margin-top: 80px}
 
 /* ──────────────────────────────── section index ──────────────────────────────── */
 .sec-index{
-  position:fixed; right: 40px; top: 50%; transform: translateY(-50%);
+  position:fixed; right: 28px; top: 50%; transform: translateY(-50%);
   z-index: 30; display:flex; flex-direction:column; gap:2px;
   padding: 8px 0; pointer-events: auto;
 }
 .sec-index .dot{
-  display:flex; align-items:center; gap: 14px;
-  padding: 6px 0; cursor:pointer; color: var(--ink);
+  position:relative; display:flex; align-items:center;
+  height: 35px; padding: 0 12px 0 0; cursor:pointer; color: var(--ink);
   text-decoration: none; font-family: var(--font-mono);
   font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
-  opacity: .42; transition: opacity .2s ease, gap .25s ease;
+  opacity: .42; transition: opacity .2s ease;
   justify-content: flex-end;
 }
+/* La etiqueta flota al costado y no recibe clics: aun invisible tapaba lo que hubiera debajo, como el botón de enviar. */
 .sec-index .dot .lbl{
+  position:absolute; right: calc(100% + 14px); top:0; bottom:0; height: fit-content; margin: auto 0; pointer-events:none;
   opacity: 0; transform: translateX(8px);
   transition: opacity .25s ease, transform .25s ease;
   white-space: nowrap; background: var(--ink); color: var(--bg);
@@ -939,8 +941,10 @@ main:focus, .form-success:focus{outline:none}
 .sec-index .dot:focus-visible{opacity:1}
 .sec-index .dot:focus-visible .lbl{opacity:1; transform:none}
 /* en laptops el índice lateral entra en el margen, sin pisar el contenido */
-@media (max-width: 1400px){
-  .sec-index{right:4px}
+@media (max-width: 1540px){
+  .sec-index{right:0}
+  .sec-index .dot{padding: 0 4px 0 6px}
+  .sec-index .dot .lbl{right: calc(100% + 8px)}
   .sec-index .dot .line{width:10px}
   .sec-index .dot.active .line{width:14px}
 }
