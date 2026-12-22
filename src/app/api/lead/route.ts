@@ -36,17 +36,20 @@ const str = (v: unknown, max: number) =>
   typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max) : '';
 
 // Rate limit simple por instancia (best effort; frena spam obvio).
+// Se cuenta por canal: tocar muchas veces WhatsApp no bloquea el envío del formulario.
+const MAX_HITS: Record<string, number> = { form: 5 };
 const hits = new Map<string, { n: number; reset: number }>();
-function limited(ip: string) {
+function limited(ip: string, channel: string) {
   const now = Date.now();
-  const h = hits.get(ip);
+  const key = `${ip}:${channel}`;
+  const h = hits.get(key);
   if (!h || now > h.reset) {
-    hits.set(ip, { n: 1, reset: now + 10 * 60_000 });
+    hits.set(key, { n: 1, reset: now + 10 * 60_000 });
     if (hits.size > 5_000) hits.clear();
     return false;
   }
   h.n += 1;
-  return h.n > 30;
+  return h.n > (MAX_HITS[channel] ?? 30);
 }
 
 function sameOrigin(req: NextRequest) {
@@ -77,7 +80,11 @@ async function toSheet(lead: Lead) {
     redirect: 'follow',
     signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) throw new Error(`Sheets ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const text = await res.text();
+  // Apps Script responde 200 aunque falle (token incorrecto, sin permisos): hay que mirar el { ok: true }.
+  let ok = false;
+  try { ok = JSON.parse(text).ok === true; } catch { /* página de error de Google en HTML */ }
+  if (!res.ok || !ok) throw new Error(`Sheets ${res.status}: ${text.slice(0, 200)}`);
 }
 
 async function toEmail(lead: Lead) {
@@ -131,9 +138,7 @@ async function toEmail(lead: Lead) {
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return new NextResponse(null, { status: 403 });
 
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
-  if (limited(ip)) return new NextResponse(null, { status: 429 });
-
+  if (Number(req.headers.get('content-length')) > MAX_BODY) return new NextResponse(null, { status: 413 });
   const raw = await req.text();
   if (raw.length > MAX_BODY) return new NextResponse(null, { status: 413 });
 
@@ -147,6 +152,8 @@ export async function POST(req: NextRequest) {
 
   const channel = str(b.channel, 20);
   if (!CHANNELS.has(channel)) return new NextResponse(null, { status: 400 });
+  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
+  if (limited(ip, channel)) return new NextResponse(null, { status: 429 });
   // Campo trampa del formulario: si viene completo, es un bot. Respondemos OK y no registramos.
   if (str(b.website, 200)) return new NextResponse(null, { status: 204 });
 
@@ -181,9 +188,18 @@ export async function POST(req: NextRequest) {
 
   // Respondemos al instante; el registro se hace después de la respuesta.
   after(async () => {
-    console.log('[lead]', JSON.stringify({ ...lead, message: lead.message.slice(0, 200) }));
+    // Los datos personales van al log solo cuando es la única copia: sin destinos configurados o si un envío falló.
+    const { ts, page } = lead;
+    console.log('[lead]', JSON.stringify({ ts, channel, source, page }));
+    const configured = !!process.env.LEADS_SHEET_WEBHOOK_URL || !!(process.env.RESEND_API_KEY && process.env.LEADS_NOTIFY_EMAIL);
+    if (!configured) {
+      console.warn('[lead] sin planilla ni email configurados; queda solo en este log:', JSON.stringify(lead));
+      return;
+    }
     const results = await Promise.allSettled([toSheet(lead), toEmail(lead)]);
-    for (const r of results) if (r.status === 'rejected') console.error('[lead] destino falló:', r.reason);
+    const failed = results.filter(r => r.status === 'rejected');
+    for (const r of failed) console.error('[lead] destino falló:', r.reason);
+    if (failed.length) console.error('[lead] datos del contacto con envío fallido:', JSON.stringify(lead));
   });
 
   return new NextResponse(null, { status: 204 });
