@@ -15,7 +15,7 @@ export default function BunkaBand() {
                width={220} height={63} loading="lazy" />
           <h2 id="bk-band-title">Módulos habitacionales en contenedores.</h2>
           <p>{BUNKA.intro}</p>
-          <a href="/bunka" className="btn btn-lg bk-btn">Conocé Bunka <span className="arrow">→</span></a>
+          <a href="/bunka" className="btn btn-lg bk-btn">Conocé Bunka <span className="arrow" aria-hidden="true">→</span></a>
         </div>
         <div className="bk-band-media">
           {/* eslint-disable-next-line @next/next/no-img-element */}

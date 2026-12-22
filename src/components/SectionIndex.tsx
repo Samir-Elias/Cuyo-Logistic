@@ -1,15 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { NAV_ITEMS } from '@/data/site';
 
-const ITEMS = [
-  { id: 'top',       label: 'Inicio' },
-  { id: 'productos', label: 'Productos' },
-  { id: 'equipos',   label: 'Contenedores' },
-  { id: 'presencia', label: 'Presencia' },
-  { id: 'faq',       label: 'FAQ' },
-  { id: 'contacto',  label: 'Contacto' },
-];
+const ITEMS = [{ id: 'top', label: 'Inicio' }, ...NAV_ITEMS];
 
 export default function SectionIndex() {
   const [active, setActive] = useState('top');
@@ -37,10 +31,12 @@ export default function SectionIndex() {
       const heroEl = document.getElementById('top');
       if (heroEl) {
         const r = heroEl.getBoundingClientRect();
-        if (r.bottom > window.innerHeight * 0.5 && heroEl.querySelector('.hero-photo')) isDark = true;
+        if (r.bottom > window.innerHeight * 0.5 && heroEl.classList.contains('hero-photo')) isDark = true;
       }
 
       setActive(current);
+      // El menú de arriba marca la misma sección (ver globals.css).
+      document.documentElement.dataset.section = current;
       setOnDark(isDark);
     };
 
@@ -75,7 +71,7 @@ export default function SectionIndex() {
         ))}
       </nav>
 
-      <div className="sec-pills" aria-label="Índice de secciones (mobile)">
+      <nav className="sec-pills" aria-label="Índice de secciones (celular)">
         <div className="sec-pills-track" ref={pillsTrackRef}>
           {ITEMS.map(it => (
             <a key={it.id} href={`#${it.id}`} data-id={it.id}
@@ -85,7 +81,7 @@ export default function SectionIndex() {
             </a>
           ))}
         </div>
-      </div>
+      </nav>
     </>
   );
 }

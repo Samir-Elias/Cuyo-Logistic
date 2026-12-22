@@ -6,7 +6,7 @@ export default function FAQ() {
       <div className="faq-grid">
         <div>
           <div className="eyebrow" style={{ marginBottom: 16 }}>PREGUNTAS</div>
-          <h2>Lo que más<br />nos consultan.</h2>
+          <h2>Lo que más{' '}<br />nos consultan.</h2>
           <p style={{ color: 'var(--muted)', fontSize: 15.5, lineHeight: 1.55, marginTop: 24, maxWidth: '38ch' }}>
             ¿No encontrás tu respuesta? Escribinos directo y te
             respondemos a la brevedad.

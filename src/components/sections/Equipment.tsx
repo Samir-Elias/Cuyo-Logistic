@@ -1,4 +1,4 @@
-import { ISO_TANK, CONTAINER_SALE, waLink } from '@/data/site';
+import { ISO_TANK, CONTAINER_SALE, SERVICE_CONTAINERS, waLink } from '@/data/site';
 import ProductGallery from '@/components/ProductGallery';
 import { ProductIcon } from '@/components/sections/Products';
 import { WaIcon } from '@/components/icons';
@@ -12,7 +12,7 @@ export default function Equipment() {
       <div className="section-head">
         <div>
           <div className="eyebrow" style={{ marginBottom: 16 }}>EQUIPOS</div>
-          <h2>ISO tanks y<br />contenedores.</h2>
+          <h2>ISO tanks y{' '}<br />contenedores.</h2>
         </div>
         <div className="products-lede">
           <p>
@@ -45,7 +45,7 @@ export default function Equipment() {
               <button type="button" className="prod-open" aria-haspopup="dialog" aria-label={`Ver detalle de ${p.title}`}>
                 Ver detalle <span aria-hidden="true">+</span>
               </button>
-              <a href="#contacto" className="more" aria-label={`Cotizar ${p.title}`}>Cotizar <span aria-hidden="true">→</span></a>
+              <a href="#contacto" data-service={p.title} className="more" aria-label={`Cotizar ${p.title}`}>Cotizar <span aria-hidden="true">→</span></a>
             </div>
           </div>
         </article>
@@ -75,7 +75,7 @@ export default function Equipment() {
                  className="btn btn-wa btn-lg" data-lead-source="contenedores">
                 <WaIcon /> Consultar por WhatsApp
               </a>
-              <a href="#contacto" className="btn btn-light btn-lg">Cotizar <span className="arrow" aria-hidden="true">→</span></a>
+              <a href="#contacto" data-service={SERVICE_CONTAINERS} className="btn btn-light btn-lg">Cotizar <span className="arrow" aria-hidden="true">→</span></a>
             </div>
           </div>
         </article>

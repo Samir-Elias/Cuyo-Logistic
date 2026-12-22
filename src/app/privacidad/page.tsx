@@ -9,15 +9,23 @@ export const metadata: Metadata = {
   title: 'Política de privacidad | Logística Cuyo',
   description: 'Cómo Logística Cuyo S.A. trata los datos personales que se envían desde su sitio web, conforme a la Ley 25.326 de Protección de Datos Personales.',
   alternates: { canonical: '/privacidad' },
+  openGraph: {
+    title: 'Política de privacidad | Logística Cuyo',
+    description: 'Cómo tratamos los datos personales que se envían desde este sitio web.',
+    url: '/privacidad',
+    type: 'website',
+    locale: 'es_AR',
+    siteName: 'Logística Cuyo',
+  },
 };
 
-const UPDATED = 'septiembre de 2026';
+const UPDATED = 'diciembre de 2026';
 
 export default function Privacidad() {
   return (
     <>
       <Nav />
-      <main className="legal-page">
+      <main id="contenido" tabIndex={-1} className="legal-page">
         <div className="legal-inner">
           <div className="eyebrow">LEGAL</div>
           <h1>Política de privacidad</h1>
@@ -71,7 +79,8 @@ export default function Privacidad() {
           <p>Para operar el sitio y registrar las consultas usamos proveedores de servicios que tratan los datos por nuestra cuenta:</p>
           <ul>
             <li><strong>Vercel</strong> (alojamiento del sitio).</li>
-            <li><strong>Google</strong> (planilla de registro de consultas y tipografías del sitio).</li>
+            <li><strong>Google</strong> (planilla de registro de consultas).</li>
+            <li><strong>Unsplash</strong> (fotos de la portada, que tu navegador descarga desde sus servidores).</li>
             <li><strong>WhatsApp / Meta</strong>, cuando elegís contactarnos por ese medio.</li>
             <li>Un servicio de envío de emails para avisarnos de cada consulta, si está activado.</li>
           </ul>

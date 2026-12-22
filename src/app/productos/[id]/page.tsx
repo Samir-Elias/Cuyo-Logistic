@@ -6,7 +6,7 @@ import WaFloat from '@/components/WaFloat';
 import LeadTracker from '@/components/LeadTracker';
 import ProductGallery from '@/components/ProductGallery';
 import { WaIcon } from '@/components/icons';
-import { CATALOG, waLink } from '@/data/site';
+import { CATALOG, COUNTRIES, PRODUCTS, SITE, quoteHref, quoteText, waLink } from '@/data/site';
 import { PRODUCT_PAGES } from '@/data/product-pages';
 import { SITE_URL } from '@/lib/site-url';
 
@@ -45,8 +45,10 @@ export default async function ProductPage({ params }: { params: Params }) {
   const page = PRODUCT_PAGES[id];
   if (!p || !page) notFound();
 
+  // Los cuatro productos con LAF van en "Productos"; los ISO tanks, en "Equipos" (distintos proveedores).
+  const isLine = PRODUCTS.some(x => x.id === p.id);
   const others = CATALOG.filter(x => x.id !== p.id);
-  const wa = waLink(`Hola, quiero cotizar ${p.title}. Me comunico desde el sitio web de Logística Cuyo.`);
+  const wa = waLink(quoteText(p.title));
 
   const jsonLd = [
     {
@@ -54,9 +56,20 @@ export default async function ProductPage({ params }: { params: Params }) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: 'Productos', item: `${SITE_URL}/#productos` },
-        { '@type': 'ListItem', position: 3, name: p.title, item: `${SITE_URL}/productos/${p.id}` },
+        { '@type': 'ListItem', position: 2, name: p.title, item: `${SITE_URL}/productos/${p.id}` },
       ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: p.title,
+      serviceType: p.subtitle,
+      description: p.metaDescription,
+      url: `${SITE_URL}/productos/${p.id}`,
+      ...(p.images[0] ? { image: `${SITE_URL}${p.images[0].src}` } : {}),
+      areaServed: COUNTRIES.map(c => ({ '@type': 'Country', name: c.name })),
+      provider: { '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: SITE.legalName, url: `${SITE_URL}/` },
+      ...(p.photoCredit === 'LAF Technology' ? { brand: { '@type': 'Brand', name: 'LAF Technology' } } : {}),
     },
     {
       '@context': 'https://schema.org',
@@ -67,15 +80,15 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <>
-      <Nav />
-      <main className="pp" style={{ '--svc-color': p.color } as React.CSSProperties}>
+      <Nav waText={quoteText(p.title)} />
+      <main id="contenido" tabIndex={-1} className="pp" style={{ '--svc-color': p.color } as React.CSSProperties}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
         <section id="ficha" className="pp-hero">
           <div className="pp-wrap pp-hero-grid">
             <div className="pp-hero-text">
               <nav className="pp-crumbs" aria-label="Ruta de navegación">
-                <a href="/">Inicio</a><span>/</span><a href="/#productos">Productos</a><span>/</span><span aria-current="page">{p.title}</span>
+                <a href="/">Inicio</a><span>/</span><a href={isLine ? '/#productos' : '/#equipos'}>{isLine ? 'Productos' : 'Equipos'}</a><span>/</span><span aria-current="page">{p.title}</span>
               </nav>
               <div className="meta-row"><span className="tag">{p.tag}</span><span>{p.subtitle}</span></div>
               <h1>{page.h1}</h1>
@@ -85,11 +98,11 @@ export default async function ProductPage({ params }: { params: Params }) {
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-lg" data-lead-source={`ficha-${p.id}`}>
                   <WaIcon /> Cotizar por WhatsApp
                 </a>
-                <a href="/#contacto" className="btn btn-ghost btn-lg">Completar formulario <span className="arrow">→</span></a>
+                <a href={quoteHref(p.title)} className="btn btn-ghost btn-lg">Completar formulario <span className="arrow" aria-hidden="true">→</span></a>
               </div>
             </div>
             <div className="pp-hero-media">
-              <ProductGallery p={p} />
+              <ProductGallery p={p} priority />
             </div>
           </div>
         </section>
@@ -144,7 +157,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <div className="faq-list">
               {page.faqs.map((f, i) => (
                 <details key={i} className="faq-item" open={i === 0}>
-                  <summary><span>{f.q}</span><span className="ico">+</span></summary>
+                  <summary><span>{f.q}</span><span className="ico" aria-hidden="true">+</span></summary>
                   <p>{f.a}</p>
                 </details>
               ))}
@@ -178,13 +191,13 @@ export default async function ProductPage({ params }: { params: Params }) {
               <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-lg" data-lead-source={`ficha-cta-${p.id}`}>
                 <WaIcon /> Cotizar por WhatsApp
               </a>
-              <a href="/#contacto" className="btn btn-light btn-lg">Completar formulario <span className="arrow">→</span></a>
+              <a href={quoteHref(p.title)} className="btn btn-light btn-lg">Completar formulario <span className="arrow" aria-hidden="true">→</span></a>
             </div>
           </div>
         </section>
       </main>
       <Footer />
-      <WaFloat />
+      <WaFloat waText={quoteText(p.title)} />
       <LeadTracker />
     </>
   );

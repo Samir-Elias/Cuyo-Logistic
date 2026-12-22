@@ -9,7 +9,7 @@ export default function Hero() {
       <div className="content">
         <div className="eyebrow">MENDOZA · DESDE EL AÑO {SITE.since}</div>
         <h1>
-          Empaque inteligente,<br />
+          Empaque inteligente,{' '}<br />
           <span className="hero-accent">logística sin retorno.</span>
         </h1>
         <p className="sub">
@@ -18,7 +18,7 @@ export default function Hero() {
         </p>
         <div className="ctas">
           <a href="#contacto" className="btn btn-primary btn-lg">
-            Cotizar y consultar <span className="arrow">→</span>
+            Cotizar y consultar <span className="arrow" aria-hidden="true">→</span>
           </a>
           <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-lg">
             <WaIcon /> WhatsApp directo

@@ -1,7 +1,7 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
-import { SITE, waLink } from '@/data/site';
+import { FormEvent, useEffect, useRef, useState } from 'react';
+import { SERVICES, SITE, waLink } from '@/data/site';
 import { WaIcon } from '@/components/icons';
 import { trackLead } from '@/lib/leads';
 
@@ -33,17 +33,34 @@ function PhoneIcon() {
 const [EMAIL_USER, EMAIL_DOMAIN] = SITE.email.split('@');
 
 export default function Contact() {
-  const [sent, setSent] = useState(false);
-  const [loading, setLoading] = useState(false);
+  // Consulta enviada: se guardan los links para reintentar si el navegador bloqueó la ventana de WhatsApp.
+  const [sent, setSent] = useState<{ wa: string; mail: string } | null>(null);
+  const [service, setService] = useState('');
+  const doneRef = useRef<HTMLDivElement>(null);
+
+  // El servicio llega elegido desde otra página (/?servicio=...) o desde un botón "Cotizar" de esta (data-service).
+  useEffect(() => {
+    const pick = (v: string | null | undefined) => {
+      if (!v || !SERVICES.includes(v)) return;
+      setService(v);
+      setSent(null);
+    };
+    pick(new URLSearchParams(location.search).get('servicio'));
+    const onClick = (e: MouseEvent) =>
+      pick((e.target as Element | null)?.closest?.<HTMLElement>('[data-service]')?.dataset.service);
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
+
+  // Al enviar, el formulario desaparece: el foco pasa al mensaje para que se anuncie.
+  useEffect(() => { if (sent) doneRef.current?.focus({ preventScroll: true }); }, [sent]);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setLoading(true);
     const fd = new FormData(e.currentTarget);
     const name    = fd.get('name')    as string;
     const email   = fd.get('email')   as string;
     const phone   = fd.get('phone')   as string;
-    const service = fd.get('service') as string;
     const message = fd.get('message') as string;
 
     const lines = [
@@ -64,8 +81,11 @@ export default function Contact() {
 
     const url = waLink(lines);
     window.open(url, '_blank', 'noopener,noreferrer');
-    setLoading(false);
-    setSent(true);
+    const subject = `Consulta desde la web: ${service || 'general'}`;
+    setSent({
+      wa: url,
+      mail: `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.replace(/\*/g, ''))}`,
+    });
   }
 
   const waUrl = waLink();
@@ -92,7 +112,7 @@ export default function Contact() {
                 <div className="ico"><PinIcon /></div>
                 <div className="meta">
                   <div className="l">Dirección</div>
-                  <div className="v">{SITE.address}</div>
+                  <div className="v"><a href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer">{SITE.address}</a></div>
                 </div>
               </div>
               <div className="ch">
@@ -116,10 +136,18 @@ export default function Contact() {
 
           <div>
             {sent ? (
-              <div className="contact-form form-success">
-                <div className="icon">✓</div>
+              <div className="contact-form form-success" role="status" tabIndex={-1} ref={doneRef}>
+                <div className="icon" aria-hidden="true">✓</div>
                 <div className="title">¡Recibido!</div>
                 <div className="desc">Se abrió WhatsApp con tu consulta: tocá “Enviar” para que nos llegue.</div>
+                <div className="retry">
+                  <p>¿No se abrió WhatsApp?</p>
+                  <a href={sent.wa} target="_blank" rel="noopener noreferrer" className="btn btn-wa" data-lead-source="formulario-reintento">
+                    <WaIcon /> Abrir WhatsApp
+                  </a>
+                  <a href={sent.mail} className="btn btn-ghost" data-lead-source="formulario-reintento">Enviar por email</a>
+                </div>
+                <button type="button" className="again" onClick={() => setSent(null)}>Enviar otra consulta</button>
               </div>
             ) : (
               <form className="contact-form" onSubmit={handleSubmit}>
@@ -135,40 +163,33 @@ export default function Contact() {
                 <div className="form-grid">
                   <div className="field">
                     <label htmlFor="f-name">Nombre · Empresa</label>
-                    <input id="f-name" name="name" type="text" placeholder="Juan Pérez — Bodegas Cuyo" required />
+                    <input id="f-name" name="name" type="text" placeholder="Juan Pérez — Bodegas Cuyo" autoComplete="name" maxLength={120} required />
                   </div>
                   <div className="field">
                     <label htmlFor="f-email">Email</label>
-                    <input id="f-email" name="email" type="email" placeholder="tu@empresa.com" required />
+                    <input id="f-email" name="email" type="email" placeholder="tu@empresa.com" autoComplete="email" maxLength={160} required />
                   </div>
                   <div className="field">
                     <label htmlFor="f-phone">Teléfono (opcional)</label>
-                    <input id="f-phone" name="phone" type="tel" placeholder="+54 9 261 ..." />
+                    <input id="f-phone" name="phone" type="tel" placeholder="+54 9 261 ..." autoComplete="tel" maxLength={60} />
                   </div>
                   <div className="field">
                     <label htmlFor="f-svc">Tipo de servicio</label>
-                    <select id="f-svc" name="service" required defaultValue="">
+                    <select id="f-svc" name="service" required value={service} onChange={e => setService(e.target.value)}>
                       <option value="" disabled>Seleccionar…</option>
-                      <option>Flexitanks</option>
-                      <option>IBC</option>
-                      <option>Big bags</option>
-                      <option>Dry bulk liner</option>
-                      <option>ISO tanks</option>
-                      <option>Contenedores (venta)</option>
-                      <option>Bunka módulos</option>
-                      <option>Consulta general</option>
+                      {SERVICES.map(s => <option key={s}>{s}</option>)}
                     </select>
                   </div>
                   <div className="field full">
                     <label htmlFor="f-msg">Mensaje</label>
-                    <textarea id="f-msg" name="message" placeholder="Producto, volumen, origen-destino, fechas tentativas…" required />
+                    <textarea id="f-msg" name="message" placeholder="Producto, volumen, origen-destino, fechas tentativas…" maxLength={2000} required />
                   </div>
                 </div>
 
                 <div className="submit">
                   <div className="legal">Al enviar, tu consulta queda registrada y aceptás que te contactemos por email, teléfono o WhatsApp. Ver <a href="/privacidad">política de privacidad</a>.</div>
-                  <button type="submit" className="btn btn-accent btn-lg" disabled={loading}>
-                    {loading ? 'Enviando…' : <>Enviar consulta <span className="arrow">→</span></>}
+                  <button type="submit" className="btn btn-accent btn-lg">
+                    Enviar consulta <span className="arrow" aria-hidden="true">→</span>
                   </button>
                 </div>
               </form>

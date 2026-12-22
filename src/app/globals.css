@@ -1,6 +1,7 @@
 /* ──────────────────────────────── reset + tokens ──────────────────────────────── */
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0;overflow-x:hidden}
+html,body{margin:0;padding:0}
+html{overflow-x:hidden}
 html{scroll-behavior:smooth; scroll-padding-top: 80px}
 @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
 body{
@@ -9,7 +10,9 @@ body{
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* clip (y no hidden): body no pasa a ser un contenedor de scroll, que rompe las animaciones atadas al scroll */
   overflow-x: hidden;
+  overflow-x: clip;
 }
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
@@ -46,9 +49,9 @@ button{font-family:inherit;cursor:pointer}
   --accent-ink: #ffffff;
 
   /* typography: Técnica */
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-display: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-dm), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 /* ──────────────────────────────── utilities ──────────────────────────────── */
@@ -81,7 +84,9 @@ button{font-family:inherit;cursor:pointer}
 .btn-wa{background:#1fae5c; color:#fff; border-color:#1fae5c}
 .btn-wa:hover{background:#1a974f}
 .btn-lg{padding:18px 28px;font-size:15px}
-.btn .arrow{display:inline-block;transition:transform .2s ease}
+/* Las tipografías no traen la flecha. Se saltea el respaldo que agrega next/font para que salga de la del sistema. */
+.btn .arrow{display:inline-block;transition:transform .2s ease;font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif}
+.more > span[aria-hidden]{font-family: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace}
 .btn:hover .arrow{transform:translateX(3px)}
 
 section[id]{scroll-margin-top: 80px}
@@ -362,7 +367,7 @@ footer.foot .marquee-track .dot{display:inline-block; width:18px; height:18px; b
 @keyframes foot-scroll{from{transform: translateX(0)} to{transform: translateX(-50%)}}
 @media (prefers-reduced-motion: reduce){footer.foot .marquee-track{animation:none}}
 footer.foot .cols{display:grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: var(--space-6)}
-footer.foot .col h4{font-family:var(--font-mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.5); font-weight:500; margin: 0 0 var(--space-3)}
+footer.foot .col .foot-h{font-family:var(--font-mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.5); font-weight:500; margin: 0 0 var(--space-3)}
 footer.foot .col ul{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px}
 footer.foot .col a, footer.foot .col li{color:rgba(255,255,255,.82); font-size:15px}
 footer.foot .col a:hover{color:#fff}
@@ -402,7 +407,7 @@ footer.foot .legal{margin-top: var(--space-7); padding-top: var(--space-4); bord
 .nav-brand .mark{background: var(--accent)}
 
 /* ──────────────────────────────── hero media (carrusel / video) ──────────────────────────────── */
-.hero-accent{font-style:italic; font-family:"Instrument Serif", serif; font-weight:400; color: var(--accent-soft)}
+.hero-accent{font-style:italic; font-family: var(--font-serif), serif; font-weight:400; color: var(--accent-soft)}
 /* Fondo azul detrás de las fotos: la entrada y los cambios nunca pasan por el claro de la página.
    La foto nueva (.on) aparece encima de la anterior (.prev), que sigue visible hasta que termina el fundido. */
 .hero-photo{background: var(--ink)}
@@ -523,7 +528,7 @@ footer.foot .legal{margin-top: var(--space-7); padding-top: var(--space-4); bord
 .presence-grid{display:grid; grid-template-columns: 1.05fr 1fr; gap: var(--space-8); align-items:center}
 .presence .eyebrow{color: rgba(255,255,255,.7); margin-bottom: 16px}
 .presence h2{font-family: var(--font-display); font-weight:600; font-size: clamp(36px, 4.6vw, 64px); letter-spacing:-.03em; line-height:.98; margin:0 0 var(--space-4)}
-.presence h2 em{font-style:italic; font-family:"Instrument Serif", serif; font-weight:400; color: var(--accent-soft)}
+.presence h2 em{font-style:italic; font-family: var(--font-serif), serif; font-weight:400; color: var(--accent-soft)}
 .presence-copy{color: rgba(255,255,255,.82); font-size: 16.5px; line-height: 1.6; max-width: 56ch; margin: 0 0 var(--space-6)}
 .presence-sub{font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-soft); margin-bottom: var(--space-3)}
 .depot-list{border-top: 1px solid rgba(255,255,255,.16); margin-bottom: var(--space-6)}
@@ -570,7 +575,7 @@ footer.foot .legal{margin-top: var(--space-7); padding-top: var(--space-4); bord
   .hero-photo .content{display:flex; flex-direction:column; min-height:100vh; min-height:100svh; padding-top: calc(72px + var(--space-6)); padding-bottom: var(--space-6)}
   .hero-photo .content > .eyebrow{margin-top:auto}
   .hero-photo .meta-strip{margin-top:auto}
-  .hero-accent{font-family: var(--font-body); font-style: italic; font-weight: 600; letter-spacing: -.035em; color: #a9d3ff}
+  .hero-accent{font-family: var(--font-dm-italic), var(--font-body); font-style: italic; font-weight: 600; letter-spacing: -.035em; color: #a9d3ff}
   /* en laptops de poco alto el título también se ajusta al alto de la ventana */
   .hero-photo h1{font-size: clamp(48px, min(8.5vw, 13vh), 132px)}
 }
@@ -897,3 +902,145 @@ section.bk-band{padding-top: 0; padding-bottom: var(--section-pad-y)}
   .bk-band-text{padding: var(--space-5)}
   .bk-band-text .bk-btn{width:100%; justify-content:center}
 }
+
+/* ──────────────────────────────── auditoría: ajustes ──────────────────────────────── */
+.skip-link{position:fixed; left:12px; top:-60px; z-index:60; padding:12px 18px; border-radius: var(--radius); background: var(--ink); color:#fff; font-size:14px; transition: top .15s ease}
+.skip-link:focus{top:12px}
+main:focus, .form-success:focus{outline:none}
+.sec-index .dot:focus-visible{opacity:1}
+.sec-index .dot:focus-visible .lbl{opacity:1; transform:none}
+/* en laptops el índice lateral entra en el margen, sin pisar el contenido */
+@media (max-width: 1400px){
+  .sec-index{right:4px}
+  .sec-index .dot .line{width:10px}
+  .sec-index .dot.active .line{width:14px}
+}
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible{box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)}
+.form-success .retry{display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top: var(--space-5); padding-top: var(--space-5); border-top:1px solid var(--hair)}
+.form-success .retry p{flex-basis:100%; margin:0; font-size:14.5px; color: var(--muted)}
+.form-success .again{margin-top: var(--space-4); padding:8px; border:0; background:none; color: var(--accent); font-size:14px; text-decoration:underline; text-underline-offset:3px}
+footer.foot .marquee:hover .marquee-track{animation-play-state:paused}
+
+.pp-hero-grid > *, .prod-grid > *, .equip-grid > *{min-width:0}
+
+/* página 404 */
+.nf{min-height:70vh}
+.nf-lede{color: var(--muted); font-size:18px; margin:0 0 var(--space-4)}
+.nf-links{list-style:none; margin:0 0 var(--space-6); padding:0; display:flex; flex-wrap:wrap; gap:10px}
+.nf-links a{display:inline-block; padding:10px 16px; border:1px solid var(--hair-strong); border-radius:999px; background: var(--surface); font-size:15px; transition: border-color .2s ease, color .2s ease}
+.nf-links a:hover{border-color: var(--accent); color: var(--accent)}
+
+/* página de contenedores */
+.ct-photo{width:100%; height:100%; object-fit:cover}
+.ct-types{list-style:none; margin:0; padding:0; display:grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4)}
+.ct-types li{padding: var(--space-4); background: var(--surface); border:1px solid var(--hair); border-radius: var(--radius)}
+.ct-types img{width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:4px; margin-bottom: var(--space-4)}
+.ct-types h3{font-family: var(--font-display); font-weight:600; font-size:21px; letter-spacing:-.01em; margin:0 0 6px}
+.ct-types p{margin:0; color: var(--muted); font-size:15px; line-height:1.5}
+.pp-others.ct-related{grid-template-columns: repeat(2, 1fr)}
+@media (max-width: 700px){ .ct-types, .pp-others.ct-related{grid-template-columns:1fr} }
+
+/* ──────────────────────────────── movimiento ────────────────────────────────
+   Un solo sistema para todo el sitio: misma curva, distancias cortas, solo transform y opacity.
+   Las clases .rv/.rv-in, .draw/.drawn/.live y .hot las maneja src/components/Motion.tsx. */
+:root{--ease: cubic-bezier(.22,.7,.2,1)}
+
+/* mapa: rutas desde la sede (se ven siempre; con movimiento, además se dibujan) */
+.pm-route{fill:none; stroke: var(--accent-soft); stroke-width:1.2; opacity:.45; stroke-linecap:round; transition: opacity .25s ease, stroke-width .25s ease}
+.pm-flow{fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-dasharray: 2 98; stroke-dashoffset:2; opacity:0}
+.pm-pin .pm-dot{transition: transform .25s var(--ease)}
+.pm-pin[data-depot]{cursor:default}
+.depot-chip{transition: background .2s ease, border-color .2s ease, color .2s ease}
+.depot-chip.hot{background: var(--accent-soft); border-color: var(--accent-soft); color: var(--ink)}
+.depot-chip.hq.hot::before{background: var(--ink)}
+.pm-pin.hot .pm-dot{transform: scale(1.7)}
+.has-hot .pm-route{opacity:.15}
+.has-hot .hot .pm-route{opacity:1; stroke-width:2}
+
+/* menú: subrayado en la sección que se está viendo */
+.nav-links a:not(.nav-featured){position:relative}
+.nav-links a:not(.nav-featured)::after{content:""; position:absolute; left:12px; right:12px; bottom:3px; height:2px; border-radius:2px; background: var(--accent); transform: scaleX(0); transform-origin:left; transition: transform .35s var(--ease)}
+html[data-section="productos"] .nav-links a[href="/#productos"]::after,
+html[data-section="equipos"] .nav-links a[href="/#equipos"]::after,
+html[data-section="presencia"] .nav-links a[href="/#presencia"]::after,
+html[data-section="faq"] .nav-links a[href="/#faq"]::after,
+html[data-section="contacto"] .nav-links a[href="/#contacto"]::after{transform:none}
+
+@media (prefers-reduced-motion: no-preference){
+  /* aparición al hacer scroll */
+  .rv{opacity:0}
+  .rv-in{animation: rv-up .75s var(--ease) var(--rv-d, 0ms) both}
+  @keyframes rv-up{from{opacity:0; transform: translateY(24px)} to{opacity:1; transform:none}}
+  /* la barra de color de cada paso se completa después de que aparece la tarjeta */
+  .pp-steps li.rv::after{transform: scaleX(0); transform-origin:left}
+  .pp-steps li.rv-in::after{animation: rv-bar .8s var(--ease) calc(var(--rv-d, 0ms) + .15s) both}
+  @keyframes rv-bar{from{transform: scaleX(0)} to{transform:none}}
+
+  /* mapa */
+  .draw .pm-route{stroke-dasharray:100; stroke-dashoffset:100}
+  .draw .pm-pin:not(.hq){opacity:0}
+  .draw.drawn .pm-route{animation: pm-draw 1.1s var(--ease) calc(.2s + var(--i) * .12s) both}
+  .draw.drawn .pm-pin:not(.hq){animation: lc-fade .4s ease calc(.8s + var(--i) * .12s) both}
+  @keyframes pm-draw{to{stroke-dashoffset:0}}
+  .live .pm-flow{animation: pm-flow 5.5s linear calc(1.8s + var(--i) * .7s) infinite}
+  @keyframes pm-flow{0%{stroke-dashoffset:2; opacity:0} 8%{opacity:.9} 45%{opacity:.9} 55%,100%{stroke-dashoffset:-98; opacity:0}}
+
+  /* tarjetas: la foto se acerca apenas */
+  .pgal-track, .pp-other img, .sale-types img{transition: transform .8s var(--ease)}
+  @media (hover: hover){
+    .prod-card:hover .pgal-track{transform: scale(1.035)}
+    .pp-other{overflow:hidden}
+    .pp-other:hover img{transform: scale(1.04)}
+  }
+  .prod-card, .pp-other{transition: border-color .3s ease, transform .45s var(--ease), box-shadow .45s var(--ease)}
+
+  /* paneles oscuros: brillo que acompaña al cursor */
+  .sale-panel, .bk-band-card{position:relative}
+  .sale-panel::after, .bk-band-card::after{content:""; position:absolute; inset:0; pointer-events:none; opacity:0; transition: opacity .5s ease;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(143,190,240,.16), transparent 70%)}
+  .bk-band-card::after{background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(116,196,101,.18), transparent 70%)}
+  @media (hover: hover){ .sale-panel:hover::after, .bk-band-card:hover::after{opacity:1} }
+
+  /* modal: también se cierra con transición */
+  .pmodal{opacity:0; transform: translateY(12px) scale(.985); transition: opacity .2s ease, transform .2s ease, overlay .2s allow-discrete, display .2s allow-discrete}
+  .pmodal[open]{opacity:1; transform:none}
+  .pmodal::backdrop{opacity:0; transition: opacity .2s ease, overlay .2s allow-discrete, display .2s allow-discrete}
+  .pmodal[open]::backdrop{opacity:1}
+  @starting-style{ .pmodal[open]::backdrop{opacity:0} }
+
+  /* preguntas frecuentes: abren y cierran con altura animada donde el navegador lo permite */
+  @supports (interpolate-size: allow-keywords){
+    .faq-item{interpolate-size: allow-keywords}
+    .faq-item::details-content{height:0; opacity:0; overflow:clip; transition: height .35s var(--ease), opacity .25s ease, content-visibility .35s allow-discrete}
+    .faq-item[open]::details-content{height:auto; opacity:1}
+  }
+
+  /* efectos atados al scroll (Chrome, Edge y Safari nuevos; en el resto queda estático) */
+  @supports (animation-timeline: view()){
+    .nav::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transform-origin:left; animation: sc-progress linear both; animation-timeline: scroll(root)}
+    body:has(main.bk) .nav::after{background: var(--bk-green)}
+    @keyframes sc-progress{from{transform: scaleX(0)} to{transform:none}}
+
+    .sale-media, .bk-band-media{overflow:hidden}
+    .sale-media img, .bk-band-media img{animation: sc-parallax linear both; animation-timeline: view()}
+    @keyframes sc-parallax{from{transform: scale(1.14) translateY(-4.5%)} to{transform: scale(1.14) translateY(4.5%)}}
+    .bk-band-door, .bk-cta .bk-door{animation: sc-door linear both; animation-timeline: view()}
+    @keyframes sc-door{from{transform: translateY(50px)} to{transform: translateY(-50px)}}
+
+    @media (min-width: 901px){
+      /* al bajar, el texto del hero se despega de la foto (solo escritorio) */
+      .hero-photo .content{animation: sc-hero linear both; animation-timeline: scroll(root); animation-range: 0 85vh}
+      @keyframes sc-hero{from{opacity:1; transform:none} to{opacity:.15; transform: translateY(90px)}}
+    }
+  }
+
+  /* cambio de página con fundido; el menú queda fijo y la foto del modal viaja a la ficha */
+  @view-transition{navigation:auto}
+  ::view-transition-old(root), ::view-transition-new(root){animation-duration:.28s}
+  @supports (view-transition-name: menu){
+    .nav{view-transition-name: menu; animation:none}
+    .wa-float{view-transition-name: whatsapp}
+    dialog.pmodal[open] .pgal, .pp-hero-media .pgal{view-transition-name: foto-producto}
+  }
+}
+@media print{ .rv{opacity:1 !important} }

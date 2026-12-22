@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { CATALOG, waLink, type Product } from '@/data/site';
+import { CATALOG, quoteText, waLink, type Product } from '@/data/site';
 import ProductGallery from '@/components/ProductGallery';
 import { Skeleton } from '@/components/Skeleton';
 import { WaIcon } from '@/components/icons';
@@ -13,7 +13,7 @@ function close(id: string) {
 }
 
 function Dialog({ p }: { p: Product }) {
-  const wa = waLink(`Hola, quiero cotizar ${p.title}. Me comunico desde el sitio web de Logística Cuyo.`);
+  const wa = waLink(quoteText(p.title));
   return (
     <dialog
       id={`dlg-${p.id}`}
@@ -65,7 +65,7 @@ function Dialog({ p }: { p: Product }) {
             <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-wa" data-lead-source={`modal-${p.id}`}>
               <WaIcon /> Cotizar por WhatsApp
             </a>
-            <a href="#contacto" className="btn btn-ghost" onClick={() => close(p.id)}>
+            <a href="#contacto" data-service={p.title} className="btn btn-ghost" onClick={() => close(p.id)}>
               Completar formulario <span className="arrow" aria-hidden="true">→</span>
             </a>
           </div>

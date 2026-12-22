@@ -35,6 +35,16 @@ export default function PresenceMap() {
   const path = geoPath(projection).digits(1);
   const pt = (lng: number, lat: number) => projection([lng, lat]) ?? [0, 0];
 
+  // Una curva suave desde la sede hasta cada depósito.
+  const hq = DEPOTS.find(d => d.hq);
+  const [hx, hy] = hq ? pt(hq.lng, hq.lat) : [0, 0];
+  const routes = !hq ? [] : DEPOTS.filter(d => !d.hq).map(d => {
+    const [x, y] = pt(d.lng, d.lat);
+    const dx = x - hx, dy = y - hy, bend = dx < 0 ? -.22 : .22;
+    const cx = (hx + x) / 2 + dy * bend, cy = (hy + y) / 2 - dx * bend;
+    return { name: d.name, d: `M${hx.toFixed(1)} ${hy.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}` };
+  });
+
   return (
     <svg className="pmap" viewBox={`0 0 ${W} ${H}`} role="img"
          aria-label="Mapa de Argentina, Chile, Uruguay y Paraguay con la ubicación de nuestros depósitos">
@@ -54,6 +64,13 @@ export default function PresenceMap() {
           />
         ))}
 
+        {routes.map((r, i) => (
+          <g key={r.name} className="pm-route-g" data-depot={r.name} style={{ '--i': i } as React.CSSProperties}>
+            <path d={r.d} pathLength={100} className="pm-route" />
+            <path d={r.d} pathLength={100} className="pm-flow" />
+          </g>
+        ))}
+
         {COUNTRIES.map(c => {
           const l = LABELS[c.iso];
           const [x, y] = pt(...l.at);
@@ -64,10 +81,11 @@ export default function PresenceMap() {
           );
         })}
 
-        {DEPOTS.map(d => {
+        {DEPOTS.map((d, i) => {
           const [x, y] = pt(d.lng, d.lat);
           return (
-            <g key={`${d.country}-${d.name}`} transform={`translate(${x} ${y})`} className={d.hq ? 'pm-pin hq' : 'pm-pin'}>
+            <g key={`${d.country}-${d.name}`} transform={`translate(${x} ${y})`} className={d.hq ? 'pm-pin hq' : 'pm-pin'}
+               data-depot={d.name} style={{ '--i': i } as React.CSSProperties}>
               {d.hq && <circle r="14" className="pm-pulse" />}
               <circle r={d.hq ? 6 : 4.5} className="pm-dot" />
               <text x={d.labelSide === 'left' ? -10 : d.labelSide === 'top' ? 0 : 10} y={d.labelSide === 'top' ? -18 : 4}

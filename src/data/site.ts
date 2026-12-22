@@ -1,5 +1,6 @@
 export const SITE = {
   brand: "Logística Cuyo",
+  legalName: "Logística Cuyo S.A.",
   shortBrand: "Cuyo",
   monogram: "LC",
   // Logo (SVG en /public). Vacío = se muestra el monograma.
@@ -14,6 +15,9 @@ export const SITE = {
   phoneDisplay: "+54 9 261 460-3621",
   email: "administracion@logisticacuyo.com.ar",
   address: "Carril Urquiza 1850, Mendoza, Argentina",
+  street: "Carril Urquiza 1850",
+  city: "Mendoza",
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Carril%20Urquiza%201850%2C%20Mendoza%2C%20Argentina",
   whatsappText: "Hola, me gustaría consultar sobre sus servicios logísticos.",
   instagram: "https://www.instagram.com/logisticacuyo/",
   linkedin: "https://www.linkedin.com/company/33254438/",
@@ -21,6 +25,15 @@ export const SITE = {
 
 export const waLink = (text: string = SITE.whatsappText) =>
   `https://wa.me/${SITE.phoneE164}?text=${encodeURIComponent(text)}`;
+
+// Enlace al formulario de la home con el servicio ya elegido (para usar desde otras páginas).
+export const quoteHref = (service: string) => `/?servicio=${encodeURIComponent(service)}#contacto`;
+
+// Mensaje de WhatsApp de un producto. En medio de la frase va en minúscula, salvo las siglas (IBC, ISO tanks).
+export const quoteText = (title: string) => {
+  const t = /^[A-Z]{2}/.test(title) ? title : title.charAt(0).toLowerCase() + title.slice(1);
+  return `Hola, quiero cotizar ${t}. Me comunico desde el sitio web de Logística Cuyo.`;
+};
 
 export const NAV_ITEMS = [
   { id: "productos",  label: "Productos" },
@@ -294,6 +307,10 @@ export const BUNKA = {
   waText: "Hola, quiero consultar por los módulos Bunka. Me comunico desde el sitio web de Logística Cuyo.",
 };
 
+// Opciones de "Tipo de servicio" del formulario. Los botones "Cotizar" eligen una de estas.
+export const SERVICE_CONTAINERS = "Contenedores (venta)";
+export const SERVICES = [...CATALOG.map(p => p.title), SERVICE_CONTAINERS, BUNKA.title, "Consulta general"];
+
 export const PRESENCE_COPY = "Operamos desde Argentina, Chile, Uruguay y Paraguay hacia todo el mundo. Contamos con equipos propios y nos ocupamos de cuidar tu producto de punta a punta, ofreciendo asistencia técnica y asesoramiento para la descarga.";
 
 export const COUNTRIES = [
@@ -358,6 +375,6 @@ export const FAQS = [
   },
   {
     "q": "¿Cómo se cotiza una operación?",
-    "a": "Necesitamos: producto, volumen, origen-destino, fecha tentativa y especificaciones técnicas (temperatura, certificación foodgrade, etc.)."
+    "a": "Necesitamos: producto, volumen, origen-destino, fecha tentativa y especificaciones técnicas (temperatura, certificación food grade, etc.)."
   }
 ];

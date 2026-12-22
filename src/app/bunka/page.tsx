@@ -5,7 +5,7 @@ import WaFloat from '@/components/WaFloat';
 import LeadTracker from '@/components/LeadTracker';
 import ProductGallery from '@/components/ProductGallery';
 import { WaIcon } from '@/components/icons';
-import { BUNKA, waLink } from '@/data/site';
+import { BUNKA, SITE, quoteHref, waLink } from '@/data/site';
 import { outfit } from '@/lib/fonts';
 import { SITE_URL } from '@/lib/site-url';
 
@@ -29,19 +29,32 @@ export const metadata: Metadata = {
 
 export default function BunkaPage() {
   const wa = waLink(BUNKA.waText);
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE_URL}/` },
-      { '@type': 'ListItem', position: 2, name: BUNKA.title, item: `${SITE_URL}/bunka` },
-    ],
-  };
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: BUNKA.title, item: `${SITE_URL}/bunka` },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: BUNKA.title,
+      serviceType: 'Alquiler y venta de módulos habitacionales en contenedores',
+      description: DESCRIPTION,
+      url: `${SITE_URL}/bunka`,
+      image: `${SITE_URL}${BUNKA.images[0].src}`,
+      brand: { '@type': 'Brand', name: 'Bunka' },
+      provider: { '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: SITE.legalName, url: `${SITE_URL}/` },
+    },
+  ];
 
   return (
     <>
-      <Nav />
-      <main className={`pp bk ${outfit.variable}`}>
+      <Nav waText={BUNKA.waText} />
+      <main id="contenido" tabIndex={-1} className={`pp bk ${outfit.variable}`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
         <section id="top" className="bk-hero">
@@ -63,11 +76,11 @@ export default function BunkaPage() {
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-lg" data-lead-source="bunka">
                   <WaIcon /> Consultar por WhatsApp
                 </a>
-                <a href="/#contacto" className="btn btn-ghost btn-lg">Completar formulario <span className="arrow">→</span></a>
+                <a href={quoteHref(BUNKA.title)} className="btn btn-ghost btn-lg">Completar formulario <span className="arrow" aria-hidden="true">→</span></a>
               </div>
             </div>
             <div className="pp-hero-media">
-              <ProductGallery p={BUNKA} />
+              <ProductGallery p={BUNKA} priority />
             </div>
           </div>
         </section>
@@ -126,13 +139,13 @@ export default function BunkaPage() {
               <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-lg" data-lead-source="bunka-cta">
                 <WaIcon /> Consultar por WhatsApp
               </a>
-              <a href="/#contacto" className="btn btn-light btn-lg">Completar formulario <span className="arrow">→</span></a>
+              <a href={quoteHref(BUNKA.title)} className="btn btn-light btn-lg">Completar formulario <span className="arrow" aria-hidden="true">→</span></a>
             </div>
           </div>
         </section>
       </main>
       <Footer />
-      <WaFloat />
+      <WaFloat waText={BUNKA.waText} />
       <LeadTracker />
     </>
   );

@@ -5,6 +5,7 @@ import { HERO_SLIDES, HERO_VIDEO } from '@/data/site';
 
 const SLIDE_MS = 6500;
 const WIDTHS = [800, 1280, 1920, 2400];
+const N = HERO_SLIDES.length;
 
 // Las URLs de Unsplash aceptan ?w=; generamos un srcset para no bajar 2400px en un teléfono.
 const srcSet = (src: string) =>
@@ -13,12 +14,13 @@ const srcSet = (src: string) =>
     : undefined;
 
 export default function HeroMedia() {
-  // step cuenta los cambios: la foto activa es step % n y la anterior queda debajo durante el fundido.
+  // step cuenta los cambios: la foto activa es step % N y la anterior queda debajo durante el fundido.
   const [step, setStep] = useState(0);
   // Solo la primera foto va en el HTML inicial; el resto se agrega cuando la página ya cargó.
   const [extras, setExtras] = useState(false);
   const [useVideo, setUseVideo] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export default function HeroMedia() {
 
     const onLoad = () => {
       if (HERO_VIDEO.src && desktop && !reduced && !saveData) setUseVideo(true);
-      if (!reduced) setExtras(true);
+      if (!reduced && !saveData) setExtras(true);
     };
     if (document.readyState === 'complete') onLoad();
     else window.addEventListener('load', onLoad, { once: true });
@@ -37,17 +39,27 @@ export default function HeroMedia() {
   }, []);
 
   useEffect(() => {
-    if (!extras || videoReady || HERO_SLIDES.length < 2) return;
-    const t = setInterval(() => setStep(n => n + 1), SLIDE_MS);
+    if (!extras || videoReady || N < 2) return;
+    const t = setInterval(() => {
+      const box = boxRef.current;
+      // Con la pestaña en segundo plano o el hero fuera de la pantalla no se avanza (ni se bajan más fotos).
+      if (!box || document.hidden || box.getBoundingClientRect().bottom <= 0) return;
+      // Si la próxima foto todavía no cargó, se espera a la vuelta siguiente en vez de fundir a un fondo vacío.
+      const imgs = box.querySelectorAll<HTMLImageElement>('img.slide');
+      const next = imgs[(step + 1) % N];
+      if (!next?.complete || !next.naturalWidth) return;
+      setStep(step + 1);
+    }, SLIDE_MS);
     return () => clearInterval(t);
-  }, [extras, videoReady]);
+  }, [extras, videoReady, step]);
 
-  const slides = extras ? HERO_SLIDES : HERO_SLIDES.slice(0, 1);
-  const active = step % slides.length;
-  const prev = step > 0 ? (step - 1) % slides.length : -1;
+  // Se montan la foto actual y la siguiente; las demás se bajan recién cuando les toca.
+  const slides = HERO_SLIDES.slice(0, extras ? Math.min(N, step + 2) : 1);
+  const active = step % N;
+  const prev = step > 0 ? (step - 1) % N : -1;
 
   return (
-    <div className="bgimg hero-media">
+    <div className="bgimg hero-media" ref={boxRef}>
       {slides.map((s, i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img

@@ -59,7 +59,7 @@ export default function Products() {
       <div className="section-head">
         <div>
           <div className="eyebrow" style={{ marginBottom: 16 }}>NUESTROS PRODUCTOS</div>
-          <h2>El envase correcto<br />para cada carga.</h2>
+          <h2>El envase correcto{' '}<br />para cada carga.</h2>
         </div>
         <div className="products-lede">
           <p>
@@ -105,7 +105,7 @@ export default function Products() {
                 <button type="button" className="prod-open" aria-haspopup="dialog" aria-label={`Ver detalle de ${p.title}`}>
                   Ver detalle <span aria-hidden="true">+</span>
                 </button>
-                <a href="#contacto" className="more" aria-label={`Cotizar ${p.title}`}>Cotizar <span aria-hidden="true">→</span></a>
+                <a href="#contacto" data-service={p.title} className="more" aria-label={`Cotizar ${p.title}`}>Cotizar <span aria-hidden="true">→</span></a>
               </div>
             </div>
           </article>

@@ -10,7 +10,7 @@ export default function Presence() {
           <div className="presence-left">
             <div className="eyebrow">PRESENCIA INTERNACIONAL</div>
             <h2>
-              Cuidamos tu producto<br />
+              Cuidamos tu producto{' '}<br />
               <em>de punta a punta</em>.
             </h2>
             <p className="presence-copy">{PRESENCE_COPY}</p>
@@ -25,7 +25,7 @@ export default function Presence() {
                     <div className="depot-country">{c.name}</div>
                     <div className="depot-items">
                       {depots.map(d => (
-                        <span key={d.name} className={`depot-chip${d.hq ? ' hq' : ''}${d.provisional ? ' provisional' : ''}`}>
+                        <span key={d.name} data-depot={d.name} className={`depot-chip${d.hq ? ' hq' : ''}${d.provisional ? ' provisional' : ''}`}>
                           {d.name}{d.hq ? ' · Sede central' : ''}
                         </span>
                       ))}
@@ -43,7 +43,7 @@ export default function Presence() {
             </div>
 
             <a href="#contacto" className="btn btn-light presence-cta">
-              Trabajemos juntos <span className="arrow">→</span>
+              Trabajemos juntos <span className="arrow" aria-hidden="true">→</span>
             </a>
           </div>
 

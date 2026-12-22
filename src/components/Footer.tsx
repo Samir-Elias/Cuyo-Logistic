@@ -46,7 +46,7 @@ export default function Footer() {
           </div>
 
           <div className="col">
-            <h4>Productos</h4>
+            <p className="foot-h">Productos</p>
             <ul>
               {CATALOG.map(s => (
                 <li key={s.id}><a href={`/productos/${s.id}`}>{s.title}</a></li>
@@ -55,10 +55,10 @@ export default function Footer() {
           </div>
 
           <div className="col">
-            <h4>Empresa</h4>
+            <p className="foot-h">Empresa</p>
             <ul>
               <li><a href="/#productos">Productos</a></li>
-              <li><a href="/#equipos">Venta de contenedores</a></li>
+              <li><a href="/contenedores">Venta de contenedores</a></li>
               <li><a href="/bunka">Bunka módulos</a></li>
               <li><a href="/#presencia">Presencia internacional</a></li>
               <li><a href="/#faq">Preguntas frecuentes</a></li>
@@ -67,14 +67,14 @@ export default function Footer() {
           </div>
 
           <div className="col">
-            <h4>Contacto</h4>
+            <p className="foot-h">Contacto</p>
             <ul>
               <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
               <li><a href={`tel:+${SITE.phoneE164}`}>{SITE.phoneDisplay}</a></li>
               <li><a href={waLink()} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
               <li><a href={SITE.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>
               <li><a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-              <li style={{ color: 'rgba(255,255,255,.6)' }}>{SITE.address}</li>
+              <li><a href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer">{SITE.address}</a></li>
             </ul>
           </div>
         </div>

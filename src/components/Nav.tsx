@@ -7,7 +7,7 @@ import { WaIcon } from '@/components/icons';
 // Desde este ancho se ve el menú completo y el móvil se oculta (mismo corte que en globals.css).
 const DESKTOP_MENU = '(min-width: 1101px)';
 
-export default function Nav() {
+export default function Nav({ waText }: { waText?: string }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
@@ -50,18 +50,22 @@ export default function Nav() {
       if (!el) return;
       e.preventDefault();
       const y = el.getBoundingClientRect().top + window.scrollY - 72;
-      window.scrollTo({ top: y, behavior: 'smooth' });
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' });
+      // "Saltar al contenido": además del scroll, el foco tiene que pasar al destino.
+      if (el.tabIndex === -1 && el.hasAttribute('tabindex')) el.focus({ preventScroll: true });
       setOpen(false);
     };
     document.addEventListener('click', handler);
     return () => document.removeEventListener('click', handler);
   }, []);
 
-  const waUrl = waLink();
+  const waUrl = waLink(waText);
 
   return (
     <>
-      <nav className="nav" style={scrolled ? { boxShadow: '0 1px 0 var(--hair)' } : {}}>
+      <a href="#contenido" className="skip-link">Saltar al contenido</a>
+      <nav className="nav" aria-label="Principal" style={scrolled ? { boxShadow: '0 1px 0 var(--hair)' } : {}}>
         <div className="nav-inner">
           <a href="/#top" className="nav-brand" aria-label={`${SITE.brand} — inicio`}>
             {SITE.logo ? (
