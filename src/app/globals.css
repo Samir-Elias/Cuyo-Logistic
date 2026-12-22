@@ -946,8 +946,7 @@ main:focus, .form-success:focus{outline:none}
 /* en laptops el índice lateral entra en el margen, sin pisar el contenido */
 @media (max-width: 1540px){
   .sec-index{right:0}
-  .sec-index .dot{padding: 0 4px 0 6px}
-  .sec-index .dot .lbl{right: calc(100% + 8px)}
+  .sec-index .dot{padding-right: 4px}
   .sec-index .dot .line{width:10px}
   .sec-index .dot.active .line{width:14px}
 }
