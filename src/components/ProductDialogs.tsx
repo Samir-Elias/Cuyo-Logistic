@@ -23,9 +23,10 @@ function Dialog({ p }: { p: Product }) {
       // Click en el fondo oscuro (fuera del contenido) cierra.
       onClick={e => { if (e.target === e.currentTarget) close(p.id); }}
     >
-      <div className="pmodal-inner">
-        <button type="button" className="pmodal-close" aria-label="Cerrar" onClick={() => close(p.id)}>×</button>
+      {/* Fuera de .pmodal-inner (que en celular es lo que scrollea): así la X queda fija arriba a la derecha del modal. */}
+      <button type="button" className="pmodal-close" aria-label="Cerrar" onClick={() => close(p.id)}>×</button>
 
+      <div className="pmodal-inner">
         <div className="pmodal-media">
           {p.images.length > 0 ? (
             <ProductGallery p={p} />
@@ -65,11 +66,11 @@ function Dialog({ p }: { p: Product }) {
               <WaIcon /> Cotizar por WhatsApp
             </a>
             <a href="#contacto" className="btn btn-ghost" onClick={() => close(p.id)}>
-              Completar formulario <span className="arrow">→</span>
+              Completar formulario <span className="arrow" aria-hidden="true">→</span>
             </a>
           </div>
           <a href={`/productos/${p.id}`} className="pmodal-more">
-            Ver ficha completa: cómo funciona, aplicaciones y datos técnicos <span>→</span>
+            Ver ficha completa de {p.title} <span aria-hidden="true">→</span>
           </a>
         </div>
       </div>

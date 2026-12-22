@@ -102,8 +102,10 @@ export default function Products() {
                 {p.types.map((t, i) => <li key={i}>{t}</li>)}
               </ul>
               <div className="prod-actions">
-                <button type="button" className="prod-open" aria-haspopup="dialog">Ver detalle <span>+</span></button>
-                <a href="#contacto" className="more">Cotizar <span>→</span></a>
+                <button type="button" className="prod-open" aria-haspopup="dialog" aria-label={`Ver detalle de ${p.title}`}>
+                  Ver detalle <span aria-hidden="true">+</span>
+                </button>
+                <a href="#contacto" className="more" aria-label={`Cotizar ${p.title}`}>Cotizar <span aria-hidden="true">→</span></a>
               </div>
             </div>
           </article>

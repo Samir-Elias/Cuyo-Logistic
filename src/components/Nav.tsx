@@ -1,12 +1,34 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SITE, NAV_ITEMS, NAV_FEATURED, waLink } from '@/data/site';
 import { WaIcon } from '@/components/icons';
+
+// Desde este ancho se ve el menú completo y el móvil se oculta (mismo corte que en globals.css).
+const DESKTOP_MENU = '(min-width: 1101px)';
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+
+  // Menú abierto: Escape lo cierra y devuelve el foco al botón; si la ventana pasa a ancho de escritorio, se cierra.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      burgerRef.current?.focus();
+    };
+    const mq = window.matchMedia(DESKTOP_MENU);
+    const onMq = () => { if (mq.matches) setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    mq.addEventListener('change', onMq);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      mq.removeEventListener('change', onMq);
+    };
+  }, [open]);
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 12);
@@ -71,16 +93,19 @@ export default function Nav() {
             </a>
             <a href="/#contacto" className="btn btn-primary nav-cta-main"
                style={{ padding: '10px 18px', fontSize: 13 }}>
-              Cotizar <span className="arrow">→</span>
+              Cotizar <span className="arrow" aria-hidden="true">→</span>
             </a>
-            <button className="nav-burger" aria-label="Menú" onClick={() => setOpen(v => !v)}>
+            <button type="button" ref={burgerRef} className="nav-burger"
+                    aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+                    aria-expanded={open} aria-controls="menu-movil"
+                    onClick={() => setOpen(v => !v)}>
               <span></span>
             </button>
           </div>
         </div>
       </nav>
 
-      <div className={`mobile-menu${open ? ' open' : ''}`}>
+      <div id="menu-movil" className={`mobile-menu${open ? ' open' : ''}`}>
         {NAV_ITEMS.map(n => (
           <a key={n.id} href={`/#${n.id}`} onClick={() => setOpen(false)}>{n.label}</a>
         ))}
@@ -90,7 +115,7 @@ export default function Nav() {
         </a>
         <div className="ctas">
           <a href="/#contacto" onClick={() => setOpen(false)} className="btn btn-primary btn-lg">
-            Cotizar <span className="arrow">→</span>
+            Cotizar <span className="arrow" aria-hidden="true">→</span>
           </a>
           <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-lg">
             <WaIcon /> WhatsApp directo

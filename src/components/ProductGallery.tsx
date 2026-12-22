@@ -104,6 +104,8 @@ export default function ProductGallery({ p }: { p: GalleryData }) {
           <div className="pgal-dots" aria-hidden="true">
             {p.images.map((_, i) => <span key={i} className={i === idx ? 'on' : ''} />)}
           </div>
+          {/* Los puntos son decorativos: la posición se anuncia a los lectores de pantalla. */}
+          <span className="sr-only" aria-live="polite" aria-atomic="true">Foto {idx + 1} de {n}</span>
         </>
       )}
       {p.photoCredit && <span className="pgal-credit">Foto: {p.photoCredit}</span>}

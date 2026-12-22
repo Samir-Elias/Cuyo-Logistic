@@ -53,6 +53,8 @@ button{font-family:inherit;cursor:pointer}
 
 /* ──────────────────────────────── utilities ──────────────────────────────── */
 .container{max-width:var(--container);margin:0 auto;padding:0 var(--space-5)}
+/* texto solo para lectores de pantalla */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .wrap{max-width:1440px;margin:0 auto;padding:0 var(--space-6)}
 .eyebrow{
   font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;
@@ -182,12 +184,16 @@ section[id]{scroll-margin-top: 80px}
 .mobile-menu{
   position:fixed;inset:60px 0 0 0;z-index:49;
   background:var(--bg); padding: var(--space-6);
+  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
   display:flex;flex-direction:column;gap:6px;
-  transform:translateY(-8px);opacity:0;pointer-events:none;
-  transition:opacity .2s ease, transform .2s ease;
+  /* en pantallas bajas el menú scrollea en vez de dejar los CTA fuera de la pantalla */
+  overflow-y:auto; overscroll-behavior:contain;
+  /* visibility (además de opacity) saca los links del orden de Tab y de los lectores de pantalla cuando está cerrado */
+  transform:translateY(-8px);opacity:0;pointer-events:none;visibility:hidden;
+  transition:opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
   border-top:1px solid var(--hair);
 }
-.mobile-menu.open{opacity:1;transform:none;pointer-events:auto}
+.mobile-menu.open{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition-delay:0s}
 .mobile-menu a{
   padding:18px 4px;font-family:var(--font-display);font-size:28px;font-weight:600;
   border-bottom:1px solid var(--hair);letter-spacing:-.01em;
@@ -302,6 +308,8 @@ section{padding: var(--section-pad-y) 0; position:relative}
 .contact{background: var(--surface-2); padding: var(--section-pad-y) 0; border-top:1px solid var(--hair)}
 .contact .inner{max-width:1440px; margin:0 auto; padding: 0 var(--space-6)}
 .contact-grid{display:grid; grid-template-columns: 1fr 1.2fr; gap: var(--space-8)}
+/* sin esto, el email (una sola palabra larga) estira la columna y en celular se corta a la derecha */
+.contact-grid > *{min-width:0}
 .contact h2{font-family:var(--font-display); font-size: clamp(40px, 5.4vw, 80px); font-weight:600; letter-spacing:-.03em; line-height:1; margin:0 0 var(--space-4); max-width: 16ch}
 .contact .lede{color:var(--muted); font-size:17px; line-height:1.5; max-width:46ch; margin: 0 0 var(--space-5)}
 .contact .channels{display:flex; flex-direction:column; gap: var(--space-4); margin-top: var(--space-6)}
@@ -309,9 +317,9 @@ section{padding: var(--section-pad-y) 0; position:relative}
 .contact .channels .ch:first-child{border-top: 1px solid var(--hair-strong)}
 .contact .channels .ch .ico{width:36px;height:36px;background:var(--ink); color:var(--bg); display:grid;place-items:center; border-radius:var(--radius); flex-shrink:0}
 .contact .channels .ch .ico svg{width:18px;height:18px}
-.contact .channels .ch .meta{display:flex;flex-direction:column;gap:3px}
+.contact .channels .ch .meta{display:flex;flex-direction:column;gap:3px;min-width:0}
 .contact .channels .ch .meta .l{font-family:var(--font-mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
-.contact .channels .ch .meta .v{font-family:var(--font-display); font-size:18px; font-weight:500; letter-spacing:-.01em}
+.contact .channels .ch .meta .v{font-family:var(--font-display); font-size:18px; font-weight:500; letter-spacing:-.01em; overflow-wrap:anywhere}
 .contact-form{background: var(--surface); border:1px solid var(--hair); padding: var(--space-6); border-radius: var(--radius)}
 .contact-form h3{font-family:var(--font-display); font-size: 22px; font-weight:600; letter-spacing:-.01em; margin: 0 0 4px}
 .contact-form .sub{font-size:14px; color:var(--muted); margin: 0 0 var(--space-5)}
@@ -792,7 +800,11 @@ section.equipment{padding-top: 0; padding-bottom: var(--section-pad-y)}
   .nav-links{display:none}
   .nav-burger{display:flex}
   .nav-cta .btn:not(.nav-cta-main){display:none}
+  /* con el menú móvil abierto, la página de fondo no scrollea */
+  html:has(.mobile-menu.open){overflow:hidden}
 }
+/* desde 1101px se ve el menú completo: el móvil no se muestra nunca */
+@media (min-width: 1101px){ .mobile-menu{display:none} }
 
 /* ──────────────────────────────── footer: redes ──────────────────────────────── */
 .foot-social{display:flex; gap: 10px; margin-top: 24px}

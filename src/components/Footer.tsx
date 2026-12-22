@@ -1,4 +1,5 @@
 import { SITE, CATALOG, waLink } from '@/data/site';
+import { WaIcon } from '@/components/icons';
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -27,9 +28,7 @@ export default function Footer() {
             </div>
             <div className="foot-social">
               <a href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19.05 4.91A10 10 0 0 0 4.06 18.4L2 22l3.69-1.02a10 10 0 0 0 13.36-13.07ZM12 20.13a8.06 8.06 0 0 1-4.11-1.13l-.3-.18-2.19.6.59-2.14-.19-.31a8.07 8.07 0 1 1 6.2 3.16Z" />
-                </svg>
+                <WaIcon size={16} />
               </a>
               <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">

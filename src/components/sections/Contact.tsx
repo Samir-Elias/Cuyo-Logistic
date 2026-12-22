@@ -29,6 +29,9 @@ function PhoneIcon() {
   );
 }
 
+// En celular el email no entra en una línea: se parte después de la arroba (<wbr/>), no en medio de la palabra.
+const [EMAIL_USER, EMAIL_DOMAIN] = SITE.email.split('@');
+
 export default function Contact() {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -105,7 +108,7 @@ export default function Contact() {
                 <div className="ico"><MailIcon /></div>
                 <div className="meta">
                   <div className="l">Email</div>
-                  <div className="v"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
+                  <div className="v"><a href={`mailto:${SITE.email}`}>{EMAIL_USER}@<wbr />{EMAIL_DOMAIN}</a></div>
                 </div>
               </div>
             </div>
