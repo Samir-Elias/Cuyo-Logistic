@@ -71,7 +71,7 @@ export default function Nav({ waText }: { waText?: string }) {
             {SITE.logo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={SITE.logo} alt={SITE.brand} className="logo"
-                   width={Math.round(34 * SITE.logoRatio)} height={34} fetchPriority="high" />
+                   width={Math.round(40 * SITE.logoRatio)} height={40} fetchPriority="high" />
             ) : (
               <>
                 <span className="mark">{SITE.monogram}</span>

@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { SERVICES, SITE, waLink } from '@/data/site';
 import { WaIcon } from '@/components/icons';
+import SocialButtons from '@/components/Social';
 import { trackLead } from '@/lib/leads';
 
 function MailIcon() {
@@ -150,6 +151,7 @@ export default function Contact() {
                 </div>
               </div>
             </div>
+            <SocialButtons />
           </div>
 
           <div>

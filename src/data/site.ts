@@ -3,11 +3,10 @@ export const SITE = {
   legalName: "Logística Cuyo S.A.",
   shortBrand: "Cuyo",
   monogram: "LC",
-  // Logo (SVG en /public). Vacío = se muestra el monograma.
-  // Alternativa de ícono lista para probar: "/logo-alt-c.svg" y "/logo-alt-c-dark.svg".
-  logo: "/logo.svg",
-  logoDark: "/logo-dark.svg",
-  logoRatio: 6.2222,
+  // Logo oficial (manual de marca, diciembre 2026), en SVG dentro de /public. Vacío = se muestra el monograma.
+  logo: "/logo-cuyo.svg",
+  logoDark: "/logo-cuyo-neg.svg",
+  logoRatio: 3.6028,
   tagline: "Empaque inteligente, logística sin retorno.",
   since: 2000,
   // Mismo número para teléfono y WhatsApp.
@@ -18,7 +17,8 @@ export const SITE = {
   street: "Carril Urquiza 1850",
   city: "Mendoza",
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=Carril%20Urquiza%201850%2C%20Mendoza%2C%20Argentina",
-  whatsappText: "Hola, me gustaría consultar sobre sus servicios logísticos.",
+  // Todos los mensajes dicen "desde el sitio web": buscando esa frase en WhatsApp aparecen los contactos que llegaron por la web.
+  whatsappText: "Hola, me gustaría consultar sobre sus servicios logísticos. Me comunico desde el sitio web de Logística Cuyo.",
   instagram: "https://www.instagram.com/logisticacuyo/",
   linkedin: "https://www.linkedin.com/company/33254438/",
 };
@@ -102,7 +102,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "flexitanks",
     num: "01",
-    color: "#0052a1",
+    color: "#004e7b",
     tag: "Líquidos a granel",
     title: "Flexitanks",
     subtitle: "Flexibag para contenedor",
@@ -135,7 +135,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "ibc",
     num: "02",
-    color: "#417dc9",
+    color: "#1c749e",
     tag: "Volúmenes intermedios",
     title: "IBC",
     subtitle: "Contenedor intermedio para graneles",
